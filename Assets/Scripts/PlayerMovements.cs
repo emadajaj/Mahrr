@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 
 [RequireComponent(typeof(BoxCollider2D))]
@@ -10,9 +11,23 @@ public class PlayerMovements : MonoBehaviour
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private int facingDirection = 1; // 1 = facing right (forward), -1 = facing left
 
-    [Header("Bend Animation")]
+    [Header("Sprite Animation")]
+    [Tooltip("Running frames. Leave empty to load from Resources/Player/Run.")]
+    [SerializeField] private Sprite[] runFrames;
+    [Tooltip("Bending down frames. Leave empty to load from Resources/Player/Down.")]
+    [SerializeField] private Sprite[] downFrames;
+    [Tooltip("Getting up frames. Leave empty to load from Resources/Player/Up.")]
+    [SerializeField] private Sprite[] upFrames;
+    [Tooltip("Sprite shown while standing still. Defaults to the first bending-down frame (standing pose).")]
+    [SerializeField] private Sprite idleSprite;
+    [SerializeField] private float runFps = 30f;
+    [SerializeField] private float bendFps = 30f;
+
+    [Header("Bend")]
+    [Tooltip("Collider height while bent, as a fraction of the standing height. The bottom stays on the ground.")]
+    [Range(0.1f, 1f)] [SerializeField] private float bentHeightRatio = 0.7f;
+    [Tooltip("Bend duration used only when there are no bend frames.")]
     [SerializeField] private float bendDuration = 0.2f;
-    [SerializeField] private int bendSteps = 4;
 
     public event Action ActionPressed;
     public Shelter shelterPrefabe;
@@ -23,13 +38,19 @@ public class PlayerMovements : MonoBehaviour
     public bool IsBent { get; private set; }
     public bool IsBendComplete { get; private set; }
     public bool CanUnbend => IsBent && IsBendComplete;
+    /// <summary>True while bent to pick up an element: any movement makes the player stand up.</summary>
+    public bool IsBentForPickup { get; private set; }
 
     private BoxCollider2D boxCollider;
     private SpriteRenderer spriteRenderer;
     private Vector2 standingSize;
     private Vector2 standingOffset;
-    private Vector3 standingScale;
     private Coroutine animRoutine;
+
+    // 0 = standing, 1 = fully bent.
+    private float bendAmount;
+    private float runFrameTimer;
+    private int runIndex;
 
     private void Awake()
     {
@@ -38,9 +59,29 @@ public class PlayerMovements : MonoBehaviour
 
         standingSize = boxCollider.size;
         standingOffset = boxCollider.offset;
-        standingScale = transform.localScale;
+
+        LoadFrames();
+        if (idleSprite != null) spriteRenderer.sprite = idleSprite;
 
         spriteRenderer.flipX = facingDirection < 0;
+    }
+
+    private void LoadFrames()
+    {
+        if (runFrames == null || runFrames.Length == 0) runFrames = LoadSorted("Player/Run");
+        if (downFrames == null || downFrames.Length == 0) downFrames = LoadSorted("Player/Down");
+        if (upFrames == null || upFrames.Length == 0) upFrames = LoadSorted("Player/Up");
+
+        if (idleSprite == null)
+        {
+            if (downFrames.Length > 0) idleSprite = downFrames[0];
+            else if (runFrames.Length > 0) idleSprite = runFrames[0];
+        }
+    }
+
+    private static Sprite[] LoadSorted(string path)
+    {
+        return Resources.LoadAll<Sprite>(path).OrderBy(s => s.name, StringComparer.Ordinal).ToArray();
     }
 
     private void Update()
@@ -53,10 +94,39 @@ public class PlayerMovements : MonoBehaviour
 
         transform.position += Vector3.right * HorizontalInput * moveSpeed * Time.deltaTime;
 
+        // Bent over an element: stay down until the player tries to move.
+        if (IsBentForPickup && !Mathf.Approximately(input, 0f))
+            StandUp();
+
         if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S))
         {
             TakeAction();
         }
+
+        AnimateRun();
+    }
+
+    private void AnimateRun()
+    {
+        // While bending, bent or getting up, the bend animation owns the sprite.
+        if (IsBent || animRoutine != null) return;
+
+        if (Mathf.Approximately(HorizontalInput, 0f) || runFrames.Length == 0)
+        {
+            if (idleSprite != null) spriteRenderer.sprite = idleSprite;
+            runFrameTimer = 0f;
+            return;
+        }
+
+        // Moving right plays the run frames forward, moving left plays them backward.
+        int step = HorizontalInput > 0f ? 1 : -1;
+        runFrameTimer += Time.deltaTime * runFps;
+        while (runFrameTimer >= 1f)
+        {
+            runFrameTimer -= 1f;
+            runIndex = (runIndex + step + runFrames.Length) % runFrames.Length;
+        }
+        spriteRenderer.sprite = runFrames[runIndex];
     }
 
     public void SetFacingDirection(int direction)
@@ -71,21 +141,42 @@ public class PlayerMovements : MonoBehaviour
         ActionPressed?.Invoke();
     }
 
+    /// <summary>Bend down (used by Shelter). Stand up again with <see cref="Unbend"/>.</summary>
     public void Bend()
     {
         if (IsBent) return;
-        IsBent = true;
-        IsBendComplete = false;
+        StartBend(false);
+    }
 
-        if (animRoutine != null) StopCoroutine(animRoutine);
-        animRoutine = StartCoroutine(PlayBendRoutine(true));
+    /// <summary>Bend down to pick up an element. The player stands up as soon as they move.</summary>
+    public void BendForPickup()
+    {
+        if (IsBent) return;
+        StartBend(true);
     }
 
     public void Unbend()
     {
         if (!CanUnbend) return;
+        StandUp();
+    }
+
+    private void StartBend(bool forPickup)
+    {
+        IsBent = true;
+        IsBendComplete = false;
+        IsBentForPickup = forPickup;
+
+        if (animRoutine != null) StopCoroutine(animRoutine);
+        animRoutine = StartCoroutine(PlayBendRoutine(true));
+    }
+
+    private void StandUp()
+    {
+        if (!IsBent) return;
         IsBent = false;
         IsBendComplete = false;
+        IsBentForPickup = false;
 
         if (animRoutine != null) StopCoroutine(animRoutine);
         animRoutine = StartCoroutine(PlayBendRoutine(false));
@@ -93,35 +184,19 @@ public class PlayerMovements : MonoBehaviour
 
     private IEnumerator PlayBendRoutine(bool bendingDown)
     {
-        int steps = Mathf.Max(bendSteps, 1);
-        float stepDuration = bendDuration / steps;
+        Sprite[] frames = bendingDown ? downFrames : upFrames;
+        float fullDuration = frames.Length > 0 ? frames.Length / Mathf.Max(bendFps, 0.01f) : bendDuration;
+        float speed = 1f / Mathf.Max(fullDuration, 0.01f);
+        float target = bendingDown ? 1f : 0f;
 
-        Vector2 startSize = boxCollider.size;
-        Vector2 targetSize = bendingDown
-            ? new Vector2(standingSize.x, standingSize.y * 0.5f)
-            : standingSize;
-
-        float startScaleY = transform.localScale.y;
-        float targetScaleY = bendingDown
-            ? standingScale.y * 0.5f
-            : standingScale.y;
-
-        for (int i = 1; i <= steps; i++)
+        while (true)
         {
-            float t = i / (float)steps;
-
-            boxCollider.size = Vector2.Lerp(startSize, targetSize, t);
-            AnchorColliderBottom();
-
-            float scaleY = Mathf.Lerp(startScaleY, targetScaleY, t);
-            transform.localScale = new Vector3(standingScale.x, scaleY, standingScale.z);
-
-            yield return new WaitForSeconds(stepDuration);
+            // Continues from the current pose, so an interrupted bend gets up smoothly.
+            bendAmount = Mathf.MoveTowards(bendAmount, target, speed * Time.deltaTime);
+            ApplyBendPose(bendingDown);
+            if (Mathf.Approximately(bendAmount, target)) break;
+            yield return null;
         }
-
-        boxCollider.size = targetSize;
-        AnchorColliderBottom();
-        transform.localScale = new Vector3(standingScale.x, targetScaleY, standingScale.z);
 
         if (bendingDown)
             IsBendComplete = true;
@@ -129,8 +204,22 @@ public class PlayerMovements : MonoBehaviour
         animRoutine = null;
     }
 
+    private void ApplyBendPose(bool bendingDown)
+    {
+        boxCollider.size = new Vector2(standingSize.x, Mathf.Lerp(standingSize.y, standingSize.y * bentHeightRatio, bendAmount));
+        AnchorColliderBottom();
+
+        Sprite[] frames = bendingDown ? downFrames : upFrames;
+        if (frames.Length == 0) return;
+        // Down frames go standing -> bent, up frames go bent -> standing.
+        float progress = bendingDown ? bendAmount : 1f - bendAmount;
+        int index = Mathf.Clamp(Mathf.FloorToInt(progress * frames.Length), 0, frames.Length - 1);
+        spriteRenderer.sprite = frames[index];
+    }
+
     private void AnchorColliderBottom()
     {
+        // Keep the bottom of the collider on the ground; only the top moves.
         float standingBottom = standingOffset.y - (standingSize.y * 0.5f);
         float newCenterY = standingBottom + (boxCollider.size.y * 0.5f);
         boxCollider.offset = new Vector2(standingOffset.x, newCenterY);
