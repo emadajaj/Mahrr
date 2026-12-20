@@ -70,6 +70,8 @@ public class Element : MonoBehaviour
         }
         
         TimerBar.Instance.gameObject.SetActive(true);
+        // The item can be taken and the timer starts: bend down to pick it up.
+        Player.Instance.GetComponent<PlayerMovements>().BendForPickup();
         Vector3 worldPosition = transform.position + worldOffset;
         Vector3 screenPosition = Camera.main.WorldToScreenPoint(worldPosition);
         Debug.Log("54654");
