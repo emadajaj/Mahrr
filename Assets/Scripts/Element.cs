@@ -35,6 +35,9 @@ public class Element : MonoBehaviour
     {
 
     }
+    // Override to false to show textWhenDone yourself later (e.g. after a mini game).
+    protected virtual bool ShowTextWhenDone => true;
+    protected string TextWhenDone => textWhenDone;
     private async Awaitable WiatForTimer()
     {
         bool completed = await TimerBar.Instance.SetTimer(duration);
@@ -42,7 +45,8 @@ public class Element : MonoBehaviour
         if (completed)
         {
             ApplyElement();
-            TextManager.Instace.DisplayText(textWhenDone);
+            if (ShowTextWhenDone)
+                TextManager.Instace.DisplayText(textWhenDone);
 
             actionTaken = true;
             SpriteRenderer  spriteRenderer = GetComponent<SpriteRenderer>();
@@ -82,8 +86,8 @@ public class Element : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        
-        elementText.PlayerIsOverElement();
+        // elementText is destroyed once the action is taken (the trigger can re-fire after a mini game).
+        if (elementText != null) elementText.PlayerIsOverElement();
         if (collision.TryGetComponent<Player>(out Player player))
         {
             PlayerOverElement = true;
@@ -96,7 +100,7 @@ public class Element : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        elementText.PlayerPassElement();
+        if (elementText != null) elementText.PlayerPassElement();
         if (collision.TryGetComponent<Player>(out Player player))
         {
             PlayerOverElement = false;

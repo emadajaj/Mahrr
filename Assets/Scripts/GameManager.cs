@@ -47,12 +47,13 @@ public class GameManager : MonoBehaviour
             spawnElements.SpawnHouseToParent();
         }
 
-        StartCoroutine(waitToStartTime());
     }
 
     private void Update()
     {
         playerProgress = (Player.Instance.transform.position.x - startX) / (endX - startX);
+        // Checked here instead of a coroutine, which would die if the world is hidden for a mini game.
+        if (!timeStarted && Time.time >= startTime) timeStarted = true;
         if (!timeStarted) return;
         runningTime += Time.deltaTime * MilitaryTimeScaleFactor;
         timeProgress = (runningTime) / wholeTimeSpan;

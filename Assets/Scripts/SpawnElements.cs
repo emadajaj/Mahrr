@@ -29,7 +29,8 @@ public class SpawnElements : MonoBehaviour
         wholeDistance = endPos.position.x - startPos.position.x;
         foreach (SpawnData spawnData in ElementsToSpawn)
         {
-            var x = Random.Range(0, 1);
+            // float range: Random.Range(0, 1) with ints is always 0, so probability was ignored.
+            var x = Random.Range(0f, 1f);
             if (x > spawnData.probability) continue;
             var element = Instantiate(spawnData.element);
             element.transform.position = new Vector2(spawnData.distance * wholeDistance + startPos.position.x, -3);

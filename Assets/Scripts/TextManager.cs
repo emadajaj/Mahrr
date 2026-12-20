@@ -25,6 +25,13 @@ public class TextManager : MonoBehaviour
         waitRoutine = StartCoroutine(waitAndTurnOffText());
     }
 
+    // Hidden for a mini game: the timer coroutine stops, so hide the text instead of leaving it stuck.
+    private void OnDisable()
+    {
+        if (mainText != null) mainText.gameObject.SetActive(false);
+        waitRoutine = null;
+    }
+
     IEnumerator waitAndTurnOffText()
     {
         mainText.gameObject.SetActive(true);

@@ -42,7 +42,8 @@ public class Bombing : MonoBehaviour
         Instance = this;
     }
 
-    void Start()
+    // OnEnable (not Start) so bombing resumes after the world was hidden for a mini game.
+    private void OnEnable()
     {
         StartCoroutine(RunAtRandomIntervals());
     }

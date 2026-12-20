@@ -108,6 +108,7 @@ MonoBehaviour:
   textWhenDone: "\u0627\u0644\u0633\u0648\u0627\u0642 \u0648\u0635\u0644\u0644\u0647\u0627
     \u0645\u0643\u062A\u0648\u0628 \u0645\u0646\u0643 \u0645\u0634\u0627\u0646 \u062A\u0636\u0644
     \u0646\u0627\u0637\u0631\u062A\u0643"
+  callType: 1
 --- !u!61 &-8127426554476689801
 BoxCollider2D:
   m_ObjectHideFlags: 0

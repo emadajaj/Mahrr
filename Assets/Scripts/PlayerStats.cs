@@ -12,6 +12,7 @@ public class PlayerStats : MonoBehaviour
     public bool BoughtAHouseToHerFamily;
     public bool BoughtAMedicineToHerMother;
     public bool AskedHerNeighbor;
+    public bool ConnectedOverWifi; // won the DrunkWifi call
 
     private void Awake()
     {

@@ -66,6 +66,17 @@ public class PlayerMovements : MonoBehaviour
         spriteRenderer.flipX = facingDirection < 0;
     }
 
+    private void OnDisable()
+    {
+        // Coroutines stop when the player is hidden (mini game): finish the bend pose right away.
+        if (animRoutine == null) return;
+        StopCoroutine(animRoutine);
+        animRoutine = null;
+        bendAmount = IsBent ? 1f : 0f;
+        ApplyBendPose(IsBent);
+        if (IsBent) IsBendComplete = true;
+    }
+
     private void LoadFrames()
     {
         if (runFrames == null || runFrames.Length == 0) runFrames = LoadSorted("Player/Run");
