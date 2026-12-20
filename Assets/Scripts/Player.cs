@@ -1,4 +1,9 @@
+using System;
+using System.Collections;
+using RTLTMPro;
+using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class Player : MonoBehaviour
@@ -15,14 +20,172 @@ public class Player : MonoBehaviour
     [SerializeField] private float wholeDoury;
     [SerializeField] private float wholeDouryOutside;
 
+    [Header("Lives")]
+    [SerializeField] private int maxLives = 3;
+    [Tooltip("Optional: your own heart images. If empty, hearts are created automatically at the top right.")]
+    [SerializeField] private Image[] hearts;
+    [Tooltip("Optional heart sprite for the auto-created hearts. A placeholder is drawn if empty.")]
+    [SerializeField] private Sprite heartSprite;
+    [SerializeField] private Color heartFullColor = new Color(0.9f, 0.1f, 0.15f);
+    [SerializeField] private Color heartEmptyColor = new Color(0.3f, 0.3f, 0.3f, 0.5f);
+    [Tooltip("Seconds after a hit during which the player can't be hit again.")]
+    [SerializeField] private float invulnerableTime = 1.5f;
+
+    [Header("Death screen")]
+    [Tooltip("Optional: your own death panel. If empty, a simple one is created.")]
+    [SerializeField] private GameObject deathScreen;
+    [SerializeField] private TMP_FontAsset deathFont;
+    [SerializeField] private string deathMessage = "متّ! انتهت اللعبة";
+    [SerializeField] private string restartHint = "اضغط R لإعادة المحاولة";
+
+    public int Lives { get; private set; }
+    public bool IsDead { get; private set; }
+    public event Action<int> LivesChanged;
+    public event Action Died;
+
+    private float invulnerableUntil;
+    private SpriteRenderer spriteRenderer;
+
     private void Awake()
     {
         Instance = this;
+        spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
     private void Start()
     {
         DisplayCurrency();
+
+        Lives = maxLives;
+        if (hearts == null || hearts.Length == 0) BuildHeartsUI();
+        if (deathScreen != null) deathScreen.SetActive(false);
+        DisplayLives();
+    }
+
+    private void Update()
+    {
+        if (IsDead && Input.GetKeyDown(KeyCode.R))
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void TakeDamage(int amount = 1)
+    {
+        if (IsDead || Time.time < invulnerableUntil) return;
+
+        Lives = Mathf.Max(0, Lives - amount);
+        invulnerableUntil = Time.time + invulnerableTime;
+        DisplayLives();
+        LivesChanged?.Invoke(Lives);
+
+        if (Lives <= 0)
+            Die();
+        else if (spriteRenderer != null)
+            StartCoroutine(HitFlash());
+    }
+
+    private void Die()
+    {
+        IsDead = true;
+        if (Bombing.Instance != null) Bombing.Instance.stopBombing = true;
+        if (GameManager.Instance != null) GameManager.Instance.EndGame();
+        else if (TryGetComponent(out PlayerMovements movement)) movement.enabled = false;
+
+        if (deathScreen == null) BuildDeathScreen();
+        deathScreen.SetActive(true);
+        Died?.Invoke();
+    }
+
+    private IEnumerator HitFlash()
+    {
+        Color original = spriteRenderer.color;
+        while (Time.time < invulnerableUntil && !IsDead)
+        {
+            spriteRenderer.color = new Color(1f, 0.35f, 0.35f, 0.5f);
+            yield return new WaitForSeconds(0.1f);
+            spriteRenderer.color = original;
+            yield return new WaitForSeconds(0.1f);
+        }
+        spriteRenderer.color = original;
+    }
+
+    private void DisplayLives()
+    {
+        if (hearts == null) return;
+        for (int i = 0; i < hearts.Length; i++)
+        {
+            if (hearts[i] == null) continue;
+            hearts[i].color = i < Lives ? heartFullColor : heartEmptyColor;
+        }
+    }
+
+    private Canvas uiCanvas;
+
+    private Canvas GetUICanvas()
+    {
+        if (uiCanvas != null) return uiCanvas;
+        var go = new GameObject("Lives UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        uiCanvas = go.GetComponent<Canvas>();
+        uiCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        uiCanvas.sortingOrder = 100;
+        var scaler = go.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = 0.5f;
+        return uiCanvas;
+    }
+
+    private void BuildHeartsUI()
+    {
+        Canvas canvas = GetUICanvas();
+        hearts = new Image[maxLives];
+        const float size = 70f, spacing = 10f, margin = 30f;
+        for (int i = 0; i < maxLives; i++)
+        {
+            var go = new GameObject("Heart " + (i + 1), typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(canvas.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f);
+            rt.sizeDelta = new Vector2(size, size);
+            // Heart 1 is the leftmost, so the rightmost heart is lost first.
+            rt.anchoredPosition = new Vector2(-margin - (maxLives - 1 - i) * (size + spacing), -margin);
+            var img = go.GetComponent<Image>();
+            img.sprite = heartSprite != null ? heartSprite : RuntimeSprites.Heart;
+            img.preserveAspect = true;
+            hearts[i] = img;
+        }
+    }
+
+    private void BuildDeathScreen()
+    {
+        Canvas canvas = GetUICanvas();
+
+        deathScreen = new GameObject("Death Screen", typeof(RectTransform), typeof(Image));
+        deathScreen.transform.SetParent(canvas.transform, false);
+        var rt = (RectTransform)deathScreen.transform;
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+        deathScreen.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.75f);
+
+        AddDeathText(deathMessage, 110f, new Vector2(0f, 60f));
+        AddDeathText(restartHint, 50f, new Vector2(0f, -80f));
+    }
+
+    private void AddDeathText(string message, float fontSize, Vector2 position)
+    {
+        var go = new GameObject("Text", typeof(RectTransform));
+        go.transform.SetParent(deathScreen.transform, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(1600f, 200f);
+        rt.anchoredPosition = position;
+
+        var text = go.AddComponent<RTLTextMeshPro>();
+        if (deathFont != null) text.font = deathFont;
+        text.fontSize = fontSize;
+        text.alignment = TextAlignmentOptions.Center;
+        text.color = Color.white;
+        text.text = message;
     }
 
     public void GainCurrency(currencyType type, float value)

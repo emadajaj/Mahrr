@@ -931,6 +931,7 @@ MonoBehaviour:
   syrianBar: {fileID: 990500591}
   wholeDoury: 8
   wholeDouryOutside: 10
+  deathFont: {fileID: 11400000, guid: 992d4d272f97ae345b00b9ca0ad126ba, type: 2}
 --- !u!50 &453165338
 Rigidbody2D:
   serializedVersion: 4
