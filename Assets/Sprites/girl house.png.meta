@@ -143,7 +143,8 @@ TextureImporter:
     edges: []
     weights: []
     secondaryTextures: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      girl house_0: -2954515075637661590
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
