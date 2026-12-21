@@ -29,6 +29,12 @@ public class MonthYearTracker : MonoBehaviour
         Instance = this;
     }
 
+    /// <summary>Moves the date forward (e.g. 36 months for the sea crossing).</summary>
+    public void AddMonths(float months)
+    {
+        totalMonthsElapsed += months;
+    }
+
     // Optional: Remove this array if you just want numbers (e.g., "Month 1")
     private readonly string[] monthNames = {
         "كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران",

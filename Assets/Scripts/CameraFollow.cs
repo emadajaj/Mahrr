@@ -10,6 +10,12 @@ public class CameraFollow : MonoBehaviour
     {
         offset = transform.position - player.position;
     }
+    /// <summary>Jump to the player right away (no smoothing), e.g. after a teleport.</summary>
+    public void SnapToTarget()
+    {
+        transform.position = player.position + offset;
+    }
+
     void LateUpdate()
     {
         Vector3 targetPosition = player.position + offset;

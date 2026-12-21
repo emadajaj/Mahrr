@@ -15,7 +15,8 @@ public class SignalToCall : Element
     [SerializeField] private string miniGameScene = "DrunkWifi";
     [SerializeField] private string textWhenLost = "راحت التغطية، ما قدرت تحكي معها";
 
-    private bool UsesMiniGame => callType == CallType.SignalPlace;
+    // Outside the country there is no signal mini game: the call just counts.
+    private bool UsesMiniGame => callType == CallType.SignalPlace && !PlayerStats.Instance.IsOutside;
 
     // With the mini game, the done text is shown after it, depending on the result.
     protected override bool ShowTextWhenDone => !UsesMiniGame;

@@ -85,7 +85,15 @@ public class Player : MonoBehaviour
 
     private void Die()
     {
+        GameOver(deathMessage);
+    }
+
+    /// <summary>Ends the game with a message on the death screen (e.g. drowned at sea).</summary>
+    public void GameOver(string message)
+    {
+        if (IsDead) return;
         IsDead = true;
+        deathMessage = message;
         if (Bombing.Instance != null) Bombing.Instance.stopBombing = true;
         if (GameManager.Instance != null) GameManager.Instance.EndGame();
         else if (TryGetComponent(out PlayerMovements movement)) movement.enabled = false;
@@ -93,6 +101,13 @@ public class Player : MonoBehaviour
         if (deathScreen == null) BuildDeathScreen();
         deathScreen.SetActive(true);
         Died?.Invoke();
+    }
+
+    /// <summary>Outside the country the dowry is wholeDouryOutside (10) instead of wholeDoury (8).</summary>
+    public void UseOutsideDowry()
+    {
+        wholeDoury = wholeDouryOutside;
+        DisplayCurrency();
     }
 
     private IEnumerator HitFlash()

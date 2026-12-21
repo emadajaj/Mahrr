@@ -392,6 +392,9 @@ MonoBehaviour:
   - element: {fileID: 5687035352337273363, guid: 8784ee70f7fc1264dac2af2791cdcfeb, type: 3}
     distance: 0.86
     probability: 1
+  - element: {fileID: 830692244139058589, guid: 8ad123bd755f4224bb9fa23c3c4e184d, type: 3}
+    distance: 0.28
+    probability: 1
   varialblePlaces:
   - 0.22
   - 0.26
@@ -431,6 +434,32 @@ MonoBehaviour:
     element: {fileID: 4936304400051568863, guid: bc5d786ff88b4e9419a4e8887b866ba2, type: 3}
     distance: 0.5
     probability: 1
+  outsideElementsToSpawn:
+  - element: {fileID: 3953255743312073989, guid: 382fdefa0d5b8fb4a861a38c0fcfad0b, type: 3}
+    distance: 0.34
+    probability: 1
+  - element: {fileID: 23174476438437523, guid: 385f51eba791e3945a2d6b91fff64663, type: 3}
+    distance: 0.6
+    probability: 0.5
+  - element: {fileID: 6868463065248953122, guid: f030f58866e8d2c46a22c94694cc3ed4, type: 3}
+    distance: 0.67
+    probability: 1
+  - element: {fileID: 1926932155641814217, guid: 8fc0bf4bc0f26f448a2936ebeb73d88c, type: 3}
+    distance: 0.94
+    probability: 0.05
+  outsideVariablePlaces:
+  - 0.42
+  - 0.54
+  - 0.62
+  - 0.7
+  - 0.73
+  - 0.86
+  outsideVariableElements:
+  - {fileID: 7346000560636334241, guid: 5cae3b092cef9f9409d5bb7a8d55e6f1, type: 3}
+  - {fileID: 1226521727096179089, guid: 75a3cce5acc367d4883b592947c21934, type: 3}
+  - {fileID: 3953255743312073989, guid: 382fdefa0d5b8fb4a861a38c0fcfad0b, type: 3}
+  outsideEventsToSpawn: []
+  outsideRoadSprite: {fileID: 21300000, guid: 33b1ba8a3fae4eea815dd08d05eefbca, type: 3}
 --- !u!114 &71209284
 MonoBehaviour:
   m_ObjectHideFlags: 0
