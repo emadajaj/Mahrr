@@ -146,11 +146,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23f35ecb0a486fe4fb8d18069811bbb0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  duration: 1
+  duration: 2
   requireCurrency: 0
   currencyRequired: 0
   textUnderElement: "\u0634\u063A\u0644 \u062F\u0647\u0627\u0646 + \u0644\u064A\u0631\u0627\u062A"
   textWhenDone: "\u0627\u062A\u0639\u0628\u0651\u062A \u062A\u064A\u0627\u0628\u0643
     \u062F\u0647\u0627\u0646"
-  value: 1
+  value: 2
   type: 0
