@@ -12,18 +12,18 @@ public class Bombing : MonoBehaviour
     [Tooltip("Chance that an attack is a missile; otherwise it is a shell.")]
     [Range(0f, 1f)] [SerializeField] private float missileChance = 0.5f;
 
+    // Pictures from Drive (المقذوفات, انيميشن البيئة/Rocket explosion), shown at their own size.
+    // Empty fields load Resources/Bombing/missile, mortar and Explosion/*.
     [Header("Missile (flies horizontally from the right)")]
-    [Tooltip("Leave empty for a placeholder. Artwork should point to the right.")]
+    [Tooltip("Artwork points to the left (its flying direction).")]
     [SerializeField] private Sprite missileSprite;
-    [SerializeField] private Vector2 missileSize = new Vector2(1.2f, 0.35f);
     [SerializeField] private float missileSpeed = 10f;
     [Tooltip("How far beyond the right edge of the screen the missile starts.")]
     [SerializeField] private float missileSpawnMargin = 2f;
 
     [Header("Shell (falls onto where the player will be)")]
-    [Tooltip("Leave empty for a placeholder. Artwork should point to the right.")]
+    [Tooltip("Mortar shell; artwork points down.")]
     [SerializeField] private Sprite shellSprite;
-    [SerializeField] private Vector2 shellSize = new Vector2(0.6f, 0.3f);
     [SerializeField] private float shellFlightTime = 1.8f;
     [Tooltip("Horizontal distance (to the right) the shell is fired from.")]
     [SerializeField] private float shellStartOffsetX = 6f;
@@ -32,14 +32,20 @@ public class Bombing : MonoBehaviour
     [SerializeField] private float shellArcHeight = 2f;
 
     [Header("Explosion")]
-    [Tooltip("Leave empty for a placeholder.")]
-    [SerializeField] private Sprite explosionSprite;
-    [SerializeField] private float explosionSize = 1.5f;
+    [SerializeField] private Sprite[] explosionFrames;
+    [SerializeField] private float explosionFps = 30f;
     [SerializeField] private int sortingOrder = 50;
 
     private void Awake()
     {
         Instance = this;
+        if (missileSprite == null) missileSprite = Resources.Load<Sprite>("Bombing/missile");
+        if (shellSprite == null) shellSprite = Resources.Load<Sprite>("Bombing/mortar");
+        if (explosionFrames == null || explosionFrames.Length == 0)
+        {
+            explosionFrames = Resources.LoadAll<Sprite>("Bombing/Explosion");
+            System.Array.Sort(explosionFrames, (a, b) => string.CompareOrdinal(a.name, b.name));
+        }
     }
 
     // OnEnable (not Start) so bombing resumes after the world was hidden for a mini game.
@@ -80,8 +86,8 @@ public class Bombing : MonoBehaviour
         if (Player.Instance.TryGetComponent(out PlayerMovements movement)) y = movement.HeadHeightY;
         var from = new Vector3(spawnX, y, 0f);
 
-        Projectile p = CreateProjectile("Missile", missileSprite, missileSize, new Color(0.25f, 0.25f, 0.25f));
-        p.LaunchMissile(from, Vector3.left, missileSpeed, target, explosionSprite, explosionSize);
+        Projectile p = CreateProjectile("Missile", missileSprite);
+        p.LaunchMissile(from, Vector3.left, Vector3.left, missileSpeed, target, explosionFrames, explosionFps);
     }
 
     private void FireShell()
@@ -100,27 +106,17 @@ public class Bombing : MonoBehaviour
         var to = new Vector3(predictedX, b.min.y, 0f);
         var from = new Vector3(predictedX + shellStartOffsetX, CameraTopEdge(b.center.y) + shellSpawnMargin, 0f);
 
-        Projectile p = CreateProjectile("Shell", shellSprite, shellSize, new Color(0.35f, 0.3f, 0.2f));
-        p.LaunchShell(from, to, shellFlightTime, shellArcHeight, target, explosionSprite, explosionSize);
+        Projectile p = CreateProjectile("Shell", shellSprite);
+        p.LaunchShell(from, to, Vector3.down, shellFlightTime, shellArcHeight, target, explosionFrames, explosionFps);
     }
 
-    private Projectile CreateProjectile(string name, Sprite sprite, Vector2 size, Color placeholderColor)
+    private Projectile CreateProjectile(string name, Sprite sprite)
     {
         var go = new GameObject(name);
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sortingOrder = sortingOrder;
-        if (sprite != null)
-        {
-            sr.sprite = sprite;
-            Vector2 native = sprite.bounds.size;
-            go.transform.localScale = new Vector3(size.x / native.x, size.y / native.y, 1f);
-        }
-        else
-        {
-            sr.sprite = RuntimeSprites.Square; // 1x1 unit
-            sr.color = placeholderColor;
-            go.transform.localScale = new Vector3(size.x, size.y, 1f);
-        }
+        sr.sprite = sprite; // own size, not scaled
+        if (sprite == null) Debug.LogWarning("Bombing: missing sprite for " + name + " (Resources/Bombing)");
         return go.AddComponent<Projectile>();
     }
 

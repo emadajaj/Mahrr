@@ -34,12 +34,10 @@ public class Player : MonoBehaviour
 
     [Header("Lives")]
     [SerializeField] private int maxLives = 3;
-    [Tooltip("Optional: your own heart images. If empty, hearts are created automatically at the top right.")]
+    [Tooltip("Optional: your own heart images. If empty, hearts are created at the bottom left (like the UI reference).")]
     [SerializeField] private Image[] hearts;
-    [Tooltip("Optional heart sprite for the auto-created hearts. A placeholder is drawn if empty.")]
+    [Tooltip("Heart picture (Drive UI/Layer 32 copy 3). Empty = Resources/UI/heart.")]
     [SerializeField] private Sprite heartSprite;
-    [SerializeField] private Color heartFullColor = new Color(0.9f, 0.1f, 0.15f);
-    [SerializeField] private Color heartEmptyColor = new Color(0.3f, 0.3f, 0.3f, 0.5f);
     [Tooltip("Seconds after a hit during which the player can't be hit again.")]
     [SerializeField] private float invulnerableTime = 1.5f;
 
@@ -159,7 +157,7 @@ public class Player : MonoBehaviour
         for (int i = 0; i < hearts.Length; i++)
         {
             if (hearts[i] == null) continue;
-            hearts[i].color = i < Lives ? heartFullColor : heartEmptyColor;
+            hearts[i].enabled = i < Lives; // a lost heart disappears
         }
     }
 
@@ -183,18 +181,22 @@ public class Player : MonoBehaviour
     {
         Canvas canvas = GetUICanvas();
         hearts = new Image[maxLives];
-        const float size = 70f, spacing = 10f, margin = 30f;
+        if (heartSprite == null) heartSprite = Resources.Load<Sprite>("UI/heart");
+        if (heartSprite == null) { Debug.LogWarning("Player: missing Resources/UI/heart"); return; }
+        // Own size (88x78 at 1080p), bottom left, like the UI reference.
+        Vector2 size = heartSprite.rect.size;
+        const float spacing = 16f, margin = 50f;
         for (int i = 0; i < maxLives; i++)
         {
             var go = new GameObject("Heart " + (i + 1), typeof(RectTransform), typeof(Image));
             go.transform.SetParent(canvas.transform, false);
             var rt = (RectTransform)go.transform;
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f);
-            rt.sizeDelta = new Vector2(size, size);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 0f);
+            rt.sizeDelta = size;
             // Heart 1 is the leftmost, so the rightmost heart is lost first.
-            rt.anchoredPosition = new Vector2(-margin - (maxLives - 1 - i) * (size + spacing), -margin);
+            rt.anchoredPosition = new Vector2(margin + i * (size.x + spacing), margin);
             var img = go.GetComponent<Image>();
-            img.sprite = heartSprite != null ? heartSprite : RuntimeSprites.Heart;
+            img.sprite = heartSprite;
             img.preserveAspect = true;
             hearts[i] = img;
         }

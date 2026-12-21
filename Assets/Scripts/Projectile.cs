@@ -26,38 +26,41 @@ public class Projectile : MonoBehaviour
     private float arcHeight;
     private float elapsed;
 
-    private Sprite explosionSprite;
-    private float explosionSize;
+    private Sprite[] explosionFrames;
+    private float explosionFps;
+    private Vector3 artForward = Vector3.right;
     private bool finished;
 
-    public void LaunchMissile(Vector3 from, Vector3 dir, float missileSpeed, Collider2D hitTarget,
-        Sprite explosion, float explosionScale)
+    public void LaunchMissile(Vector3 from, Vector3 dir, Vector3 artDirection, float missileSpeed, Collider2D hitTarget,
+        Sprite[] explosion, float fps)
     {
         kind = Kind.Missile;
+        artForward = artDirection;
         transform.position = from;
         direction = dir.normalized;
         speed = missileSpeed;
-        Setup(hitTarget, explosion, explosionScale);
+        Setup(hitTarget, explosion, fps);
         FaceDirection(direction);
     }
 
-    public void LaunchShell(Vector3 from, Vector3 to, float flightTime, float arc, Collider2D hitTarget,
-        Sprite explosion, float explosionScale)
+    public void LaunchShell(Vector3 from, Vector3 to, Vector3 artDirection, float flightTime, float arc, Collider2D hitTarget,
+        Sprite[] explosion, float fps)
     {
         kind = Kind.Shell;
+        artForward = artDirection;
         start = from;
         end = to;
         duration = Mathf.Max(0.1f, flightTime);
         arcHeight = arc;
         transform.position = from;
-        Setup(hitTarget, explosion, explosionScale);
+        Setup(hitTarget, explosion, fps);
     }
 
-    private void Setup(Collider2D hitTarget, Sprite explosion, float explosionScale)
+    private void Setup(Collider2D hitTarget, Sprite[] explosion, float fps)
     {
         target = hitTarget;
-        explosionSprite = explosion;
-        explosionSize = explosionScale;
+        explosionFrames = explosion;
+        explosionFps = fps;
         spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
@@ -117,15 +120,15 @@ public class Projectile : MonoBehaviour
     private void FaceDirection(Vector3 dir)
     {
         if (dir.sqrMagnitude < 0.000001f) return;
-        // Artwork is expected to point to the right (+X).
-        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+        // Turn the artwork (pointing along artForward) toward the flight direction.
+        float angle = (Mathf.Atan2(dir.y, dir.x) - Mathf.Atan2(artForward.y, artForward.x)) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
     }
 
     private void Explode()
     {
         finished = true;
-        Explosion.Spawn(transform.position, explosionSprite, explosionSize,
+        Explosion.Spawn(transform.position, explosionFrames, explosionFps,
             spriteRenderer != null ? spriteRenderer.sortingOrder + 1 : 50);
         Destroy(gameObject);
     }
