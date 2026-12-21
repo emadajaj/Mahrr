@@ -47,6 +47,8 @@ public class RoadDecor : MonoBehaviour
 
     private Transform root;
     private Transform buildingsRoot;
+    [Tooltip("Inside the country no buildings are placed after this part of the road (her house is at 1).")]
+    [SerializeField] private float buildingsUntilProgress = 0.94f;
 
     private void Awake()
     {
@@ -123,12 +125,9 @@ public class RoadDecor : MonoBehaviour
         if (pool.Count == 0 && university == null) return;
 
         // Her house stands right after the end of the road (inside): leave its place free.
-        float houseFrom = float.MaxValue, houseTo = float.MaxValue;
-        if (!outside && GameManager.Instance != null && GameManager.Instance.HouseWidth > 0f)
-        {
-            houseFrom = roadEnd.position.x;
-            houseTo = houseFrom + GameManager.Instance.HouseWidth;
-        }
+        // Inside: the buildings stop at 0.94 of the road, so her house at the end stands alone.
+        float buildingsEnd = outside ? xMax
+            : roadStart.position.x + buildingsUntilProgress * (roadEnd.position.x - roadStart.position.x);
 
         var bag = new ShuffleBag(pool);
         float startX = xMin;
@@ -151,14 +150,10 @@ public class RoadDecor : MonoBehaviour
         }
 
         float right = startX;
-        while (right < xMax && pool.Count > 0)
+        while (right < buildingsEnd && pool.Count > 0)
         {
             Sprite s = bag.Next();
-            if (right < houseTo && right + Width(s) > houseFrom)
-            {
-                right = houseTo; // skip her house
-                continue;
-            }
+            if (!outside && right + Width(s) > buildingsEnd) break;
             PlaceBuilding(s, right, bottom);
             right += Width(s);
         }
