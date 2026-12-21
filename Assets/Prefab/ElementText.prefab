@@ -26,7 +26,7 @@ RectTransform:
   m_GameObject: {fileID: 96031158209188865}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.387, y: 0.387, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1377949498156849301}
@@ -49,8 +49,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e252fe961eb2f747a3430f9ed8fcf8c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  textOriginalColor: {r: 1, g: 1, b: 1, a: 1}
-  textHighlighgtColor: {r: 1, g: 0.9120868, b: 0, a: 1}
+  textOriginalColor: {r: 0.36, g: 0.78, b: 0.22, a: 1}
+  textHighlighgtColor: {r: 0.55, g: 0.95, b: 0.35, a: 1}
   text: {fileID: 4024788051957559226}
 --- !u!1 &800777980368755474
 GameObject:
