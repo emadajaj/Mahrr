@@ -21,8 +21,6 @@ public class SpawnElements : MonoBehaviour
     [SerializeField] private List<float> outsideVariablePlaces;
     [SerializeField] private List<Element> outsideVariableElements;
     [SerializeField] private List<SpawnEventData> outsideEventsToSpawn;
-    [Tooltip("Road tile outside (snow). Tiled along the same length as the road.")]
-    [SerializeField] private Sprite outsideRoadSprite;
 
     public static SpawnElements Instance;
 
@@ -44,7 +42,8 @@ public class SpawnElements : MonoBehaviour
     {
         earliestSpawnX = float.MaxValue;
         wholeDistance = endPos.position.x - startPos.position.x;
-        if (outsideRoadSprite != null) SetRoadSprite(outsideRoadSprite);
+        // Snow road, snow buildings (RoadDecor reads the art from Resources/Decor).
+        if (RoadDecor.Instance != null) RoadDecor.Instance.Build(true);
         SpawnWorld(outsideElementsToSpawn, outsideVariablePlaces, outsideVariableElements, outsideEventsToSpawn);
 
         // The safe house for her family is still on the road outside, if her area gets bombed and it isn't bought yet.
@@ -102,30 +101,6 @@ public class SpawnElements : MonoBehaviour
                 NoteSpawn(passEvent.transform.position.x);
             }
         }
-    }
-
-    private GameObject outsideRoad;
-
-    // The road GameObject keeps its scale (Start/End are its children); a tiled copy draws the new tile.
-    private void SetRoadSprite(Sprite sprite)
-    {
-        var roadRenderer = road.GetComponent<SpriteRenderer>();
-        Bounds b = roadRenderer.bounds;
-        roadRenderer.enabled = false;
-
-        if (outsideRoad == null)
-        {
-            outsideRoad = new GameObject("Road (Outside)");
-            var sr = outsideRoad.AddComponent<SpriteRenderer>();
-            sr.sortingLayerID = roadRenderer.sortingLayerID;
-            sr.sortingOrder = roadRenderer.sortingOrder;
-        }
-        outsideRoad.transform.position = b.center;
-        var tiled = outsideRoad.GetComponent<SpriteRenderer>();
-        tiled.sprite = sprite;
-        tiled.drawMode = SpriteDrawMode.Tiled;
-        tiled.tileMode = SpriteTileMode.Continuous;
-        tiled.size = new Vector2(b.size.x, b.size.y);
     }
     public void SpawnNieghbor()
     {
