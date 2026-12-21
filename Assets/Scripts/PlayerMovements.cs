@@ -215,6 +215,21 @@ public class PlayerMovements : MonoBehaviour
         animRoutine = null;
     }
 
+    /// <summary>
+    /// World height between the bent top and the standing top of the collider: a missile flying here
+    /// hits a standing player and passes over a bent one.
+    /// </summary>
+    public float HeadHeightY
+    {
+        get
+        {
+            float scaleY = Mathf.Abs(transform.lossyScale.y);
+            float bottom = transform.position.y + (standingOffset.y - standingSize.y * 0.5f) * scaleY;
+            float standingHeight = standingSize.y * scaleY;
+            return bottom + standingHeight * (1f + bentHeightRatio) * 0.5f;
+        }
+    }
+
     private void ApplyBendPose(bool bendingDown)
     {
         boxCollider.size = new Vector2(standingSize.x, Mathf.Lerp(standingSize.y, standingSize.y * bentHeightRatio, bendAmount));

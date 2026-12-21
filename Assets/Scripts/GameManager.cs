@@ -21,6 +21,8 @@ public class GameManager : MonoBehaviour
     private bool timeStarted;
 
     public float MilitaryTimeScaleFactor;
+    [Tooltip("Outside the country the player starts this far before the first element.")]
+    [SerializeField] private float outsideStartBeforeFirstElement = 5f;
 
     public static GameManager Instance;
 
@@ -105,19 +107,22 @@ public class GameManager : MonoBehaviour
         foreach (var e in FindObjectsByType<PassEvent>(FindObjectsInactive.Include, FindObjectsSortMode.None)) Destroy(e.gameObject);
         foreach (var s in FindObjectsByType<Shelter>(FindObjectsInactive.Include, FindObjectsSortMode.None)) Destroy(s.gameObject);
 
-        // Back to the start of the road.
-        Transform player = Player.Instance.transform;
-        player.position = new Vector3(startPos.position.x, player.position.y, player.position.z);
-        var body = player.GetComponent<Rigidbody2D>();
-        if (body != null) body.position = player.position;
-        var cameraFollow = FindFirstObjectByType<CameraFollow>();
-        if (cameraFollow != null) cameraFollow.SnapToTarget();
-
         // The crossing takes time.
         MonthYearTracker.Instance.AddMonths(monthsAtSea);
 
         Player.Instance.UseOutsideDowry();
-        spawnElements.SpawnOutsideWorld();
+        float firstElementX = spawnElements.SpawnOutsideWorld();
+
+        // Start a little before the first element instead of walking the empty start of the road.
+        float startX = startPos.position.x;
+        if (firstElementX < float.MaxValue)
+            startX = Mathf.Max(startX, firstElementX - outsideStartBeforeFirstElement);
+        Transform player = Player.Instance.transform;
+        player.position = new Vector3(startX, player.position.y, player.position.z);
+        var body = player.GetComponent<Rigidbody2D>();
+        if (body != null) body.position = player.position;
+        var cameraFollow = FindFirstObjectByType<CameraFollow>();
+        if (cameraFollow != null) cameraFollow.SnapToTarget();
     }
 
     public void EndGame()

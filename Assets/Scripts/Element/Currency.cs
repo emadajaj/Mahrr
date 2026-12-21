@@ -24,7 +24,9 @@ public class Currency : Element
 
     public override void ApplyElement()
     {
-        Player.Instance.GainCurrency(type, value);
+        // Outside the country every payout is in dollars.
+        currencyType paidIn = PlayerStats.Instance != null && PlayerStats.Instance.IsOutside ? currencyType.Dollars : type;
+        Player.Instance.GainCurrency(paidIn, value);
     }
 }
 public enum currencyType
