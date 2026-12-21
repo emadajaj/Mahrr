@@ -18,6 +18,7 @@ public class EndTrigger : MonoBehaviour
         if (arrived || !collision.TryGetComponent<Player>(out Player player)) return;
         if (PlayerStats.Instance.IsOutside || player.IsDead || player.Frozen) return;
         arrived = true;
+        Debug.Log("[EndTrigger] Arrived at her house");
         StartCoroutine(Arrive(player));
     }
 

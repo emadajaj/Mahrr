@@ -60,6 +60,7 @@ public class GameManager : MonoBehaviour
     private void Update()
     {
         playerProgress = (Player.Instance.transform.position.x - startX) / (endX - startX);
+        LogHouseNearTheEnd();
 
         // Checked here instead of a coroutine, which would die if the world is hidden for a mini game.
         if (!timeStarted && Time.time >= startTime) timeStarted = true;
@@ -111,6 +112,19 @@ public class GameManager : MonoBehaviour
         trigger.offset = new Vector2(0f, 2f); // reaching the end (its door) ends the game
         house.AddComponent<EndTrigger>();
         return house;
+    }
+
+    private bool houseLogged;
+    // Tells in the Console what her house is doing when the player gets near it (to find why it isn't seen).
+    private void LogHouseNearTheEnd()
+    {
+        if (houseLogged || playerProgress < 0.9f) return;
+        houseLogged = true;
+        if (girlHouse == null) { Debug.LogWarning("[GameManager] Her house is missing!"); return; }
+        var sr = girlHouse.GetComponent<SpriteRenderer>();
+        Debug.Log($"[GameManager] Her house: active={girlHouse.activeInHierarchy}, renderer={(sr != null && sr.enabled)}, " +
+                  $"sprite={(sr != null && sr.sprite != null ? sr.sprite.name : "NONE")}, position={girlHouse.transform.position}, " +
+                  $"bounds={(sr != null ? sr.bounds.ToString() : "-")}, order={(sr != null ? sr.sortingOrder : 0)}, player x={Player.Instance.transform.position.x:0.0}");
     }
 
     /// <summary>Her house: girl house picture, centered on the end of the road, standing on the sidewalk.</summary>

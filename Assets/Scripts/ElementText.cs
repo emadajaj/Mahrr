@@ -51,17 +51,17 @@ public class ElementText : MonoBehaviour
         rt.anchorMin = Vector2.zero;
         rt.anchorMax = Vector2.one;
         rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.offsetMin = new Vector2(18f, 12f) / PixelsPerUnit;
-        rt.offsetMax = -new Vector2(18f, 12f) / PixelsPerUnit;
+        rt.offsetMin = new Vector2(12f, 8f) / PixelsPerUnit;
+        rt.offsetMax = -new Vector2(12f, 8f) / PixelsPerUnit;
         rt.localScale = Vector3.one;
         text.enableAutoSizing = true;
-        text.fontSizeMin = 0.04f;
-        text.fontSizeMax = 36f / PixelsPerUnit;
+        // Big green text (shrinks only if it doesn't fit in the panel).
+        text.fontSizeMin = 0.06f;
+        text.fontSizeMax = 54f / PixelsPerUnit;
         text.alignment = TextAlignmentOptions.Center;
         text.color = textOriginalColor;
         text.fontStyle = FontStyles.Bold;
-        text.outlineWidth = 0.2f;
-        text.outlineColor = new Color32(30, 70, 20, 255);
+        TextOutlines.Apply(text, 0.28f, new Color32(20, 55, 15, 255));
     }
 
     private RectTransform NewImage(string name, Sprite sprite, Vector2 size)
@@ -86,7 +86,7 @@ public class ElementText : MonoBehaviour
         if (cut < 0) { text.text = textToDispaly.Trim(); return; }
         string title = textToDispaly.Substring(0, cut).Trim();
         string details = textToDispaly.Substring(cut + 1).Trim();
-        text.text = title + "\n<size=80%>" + details + "</size>";
+        text.text = title + "\n<size=85%>" + details + "</size>";
     }
     public void PlayerIsOverElement()
     {
