@@ -16,17 +16,15 @@ public class Smuggler : Element
     [Tooltip("Years the crossing adds to the date.")]
     [SerializeField] private float seaYears = 3f;
 
-    [Header("Texts")]
+    [Header("Texts (the sea endings are in Endings)")]
     [SerializeField] private string textWhenRaisedAndPaid = "طلب 3 دهب بدل 2 بس وصلك عالغربة، وصار المهر 10 ليرات دهب";
-    [SerializeField] private string textCantPayRaise = "طلع المهرب ابن حرام وطلب 3 دهبات ولأنو ما معك زتك بالبحر";
-    [SerializeField] private string textDrowned = "ما قدرت تتوازن ووقعت من القارب وغرقت";
 
     private bool raisedPriceAsked;
 
     protected override bool ShowTextWhenDone => false;
     // Nothing is paid if he threw the player into the sea.
     protected override float CurrencyToPay =>
-        Player.Instance.IsDead ? 0f : (raisedPriceAsked ? raisedPrice : base.CurrencyToPay);
+        Player.Instance.Frozen ? 0f : (raisedPriceAsked ? raisedPrice : base.CurrencyToPay);
 
     public override void ApplyElement()
     {
@@ -35,7 +33,7 @@ public class Smuggler : Element
         if (raisedPriceAsked && Player.Instance.currency < raisedPrice)
         {
             // He wanted more than the player has: thrown into the sea.
-            Player.Instance.GameOver(textCantPayRaise);
+            Endings.Show(EndingType.ThrownIntoSea);
             return;
         }
 
@@ -57,7 +55,7 @@ public class Smuggler : Element
 
         // The Boat game returns -1 when the player fell into the sea.
         if (result < 0)
-            Player.Instance.GameOver(textDrowned);
+            Endings.Show(EndingType.Drowned);
         else
             Arrive();
     }

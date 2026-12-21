@@ -21,8 +21,6 @@ public class RoadDecor : MonoBehaviour
     [SerializeField] private SpriteRenderer oldRoad;
     [Tooltip("How far the decor goes past the start and the end of the road.")]
     [SerializeField] private float extraLength = 30f;
-    [Tooltip("Optional: buildings stop before this (her house), it is kept for later.")]
-    [SerializeField] private SpriteRenderer girlHouse;
 
     [Header("Rows inside each tile (pixels from the top of the picture)")]
     [Tooltip("Row of the street tile where the player's feet are: on the road, under the sidewalk.")]
@@ -121,8 +119,13 @@ public class RoadDecor : MonoBehaviour
         }
         if (pool.Count == 0 && university == null) return;
 
-        float stopX = xMax;
-        if (girlHouse != null) stopX = Mathf.Min(stopX, girlHouse.bounds.min.x);
+        // Her house stands right after the end of the road (inside): leave its place free.
+        float houseFrom = float.MaxValue, houseTo = float.MaxValue;
+        if (!outside && GameManager.Instance != null && GameManager.Instance.HouseWidth > 0f)
+        {
+            houseFrom = roadEnd.position.x;
+            houseTo = houseFrom + GameManager.Instance.HouseWidth;
+        }
 
         var bag = new ShuffleBag(pool);
         float startX = xMin;
@@ -145,10 +148,14 @@ public class RoadDecor : MonoBehaviour
         }
 
         float right = startX;
-        while (right < stopX && pool.Count > 0)
+        while (right < xMax && pool.Count > 0)
         {
             Sprite s = bag.Next();
-            if (girlHouse != null && right + s.bounds.size.x > stopX) break;
+            if (right < houseTo && right + s.bounds.size.x > houseFrom)
+            {
+                right = houseTo; // skip her house
+                continue;
+            }
             PlaceBuilding(s, right, bottom);
             right += s.bounds.size.x;
         }

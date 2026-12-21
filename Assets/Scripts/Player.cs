@@ -19,6 +19,18 @@ public class Player : MonoBehaviour
     [SerializeField] private Image syrianBar;
     [SerializeField] private float wholeDoury;
     [SerializeField] private float wholeDouryOutside;
+    [Tooltip("Syrian liras lose this much value every second (only liras).")]
+    [SerializeField] private float syrianLossPerSecond = 0.0119f;
+
+    // The medicine for her mother secretly lowers the dowry (not shown on the bar).
+    private float hiddenDowryDiscount;
+    /// <summary>The dowry needed for the good ending (8 inside, 10 outside, minus the hidden discount).</summary>
+    public float RequiredDowry => wholeDoury - hiddenDowryDiscount;
+    public void LowerDowrySecretly(float amount) => hiddenDowryDiscount += amount;
+
+    public TMP_FontAsset UIFont => deathFont;
+    /// <summary>The game has reached an ending: no more damage or moving.</summary>
+    public bool Frozen { get; private set; }
 
     [Header("Lives")]
     [SerializeField] private int maxLives = 3;
@@ -64,13 +76,14 @@ public class Player : MonoBehaviour
 
     private void Update()
     {
+        LoseSyrianValue();
         if (IsDead && Input.GetKeyDown(KeyCode.R))
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     public void TakeDamage(int amount = 1)
     {
-        if (IsDead || Time.time < invulnerableUntil) return;
+        if (IsDead || Frozen || Time.time < invulnerableUntil) return;
 
         Lives = Mathf.Max(0, Lives - amount);
         invulnerableUntil = Time.time + invulnerableTime;
@@ -101,6 +114,23 @@ public class Player : MonoBehaviour
         if (deathScreen == null) BuildDeathScreen();
         deathScreen.SetActive(true);
         Died?.Invoke();
+    }
+
+    /// <summary>Stops the game for an ending screen (shown by <see cref="Endings"/>).</summary>
+    public void StopForEnding()
+    {
+        Frozen = true;
+        if (Bombing.Instance != null) Bombing.Instance.stopBombing = true;
+        if (GameManager.Instance != null) GameManager.Instance.EndGame();
+        else if (TryGetComponent(out PlayerMovements movement)) movement.enabled = false;
+    }
+
+    private void LoseSyrianValue()
+    {
+        if (syrianCurrency <= 0f || IsDead || Frozen) return;
+        if (GameManager.Instance != null && !GameManager.Instance.TimeRunning) return;
+        syrianCurrency = Mathf.Max(0f, syrianCurrency - syrianLossPerSecond * Time.deltaTime);
+        DisplayCurrency();
     }
 
     /// <summary>Outside the country the dowry is wholeDouryOutside (10) instead of wholeDoury (8).</summary>

@@ -20,7 +20,10 @@ public class Element : MonoBehaviour
         worldOffset = new Vector3(0, -1.5f, 0);
         elementText = Instantiate(TextManager.Instace.ElementTextPrefab);
         elementText.transform.SetParent(transform);
-        elementText.transform.localPosition = new Vector3(0 , -1);
+        // Label above the icon, like the job icons reference.
+        var sr = GetComponent<SpriteRenderer>();
+        float labelY = sr != null && sr.sprite != null ? sr.bounds.max.y - transform.position.y + 0.6f : 1f;
+        elementText.transform.localPosition = new Vector3(0, labelY);
         elementText.SetText(TextUnderElement);
     }
     public virtual void Spawn(float place)
@@ -52,9 +55,8 @@ public class Element : MonoBehaviour
                 TextManager.Instace.DisplayText(textWhenDone);
 
             actionTaken = true;
-            SpriteRenderer  spriteRenderer = GetComponent<SpriteRenderer>();
-            spriteRenderer.enabled = false;
-            Destroy(elementText.gameObject);
+            OnActionDone();
+            if (elementText != null) Destroy(elementText.gameObject);
             if (requireCurrency)
             {
                 Player.Instance.PayCurrency(CurrencyToPay);
@@ -64,6 +66,16 @@ public class Element : MonoBehaviour
             
 
     }
+    /// <summary>After the action: by default the icon disappears. Override to keep it (e.g. a closed shop).</summary>
+    protected virtual void OnActionDone()
+    {
+        GetComponent<SpriteRenderer>().enabled = false;
+    }
+
+    /// <summary>Whether the element is removed once the player walks past it after using it.</summary>
+    protected virtual bool RemoveWhenPassed => true;
+    private bool shelterSpawned;
+
     private void TakeAction()
     {
         
@@ -107,11 +119,12 @@ public class Element : MonoBehaviour
         if (collision.TryGetComponent<Player>(out Player player))
         {
             PlayerOverElement = false;
-            if (actionTaken)
+            if (actionTaken && !shelterSpawned)
             {
+                shelterSpawned = true;
                 Shelter shelterPoint = Instantiate(Player.Instance.GetComponent<PlayerMovements>().shelterPrefabe);
                 shelterPoint.transform.position = this.transform.position;
-                Destroy(this.gameObject);
+                if (RemoveWhenPassed) Destroy(this.gameObject);
             }
         }
     }

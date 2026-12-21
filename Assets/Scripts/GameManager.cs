@@ -9,6 +9,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Transform endPos;
     [SerializeField] private float wholeTimeSpan;
     [SerializeField] private float startTime;
+    [Tooltip("Her house at the end of the road. Made automatically at the end if empty.")]
     [SerializeField] private GameObject girlHouse;
     [SerializeField] private Sprite IntactHouse;
     [SerializeField] private Sprite EmptyHouse;
@@ -25,6 +26,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float outsideStartBeforeFirstElement = 5f;
 
     public static GameManager Instance;
+    /// <summary>The clock is running (started and not stopped by an ending or the military).</summary>
+    public bool TimeRunning => timeStarted && MilitaryTimeScaleFactor > 0f;
 
     private void Awake()
     {
@@ -35,6 +38,7 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        if (girlHouse == null) girlHouse = MakeGirlHouse();
         startX = startPos.position.x;
         endX = endPos.position.x;
         startTime += Time.time;
@@ -79,12 +83,37 @@ public class GameManager : MonoBehaviour
     }
     public void changeHerHouseToDamage()
     {
-        girlHouse.GetComponent<SpriteRenderer>().sprite = DamagedHouse;
+        if (girlHouse != null && DamagedHouse != null) girlHouse.GetComponent<SpriteRenderer>().sprite = DamagedHouse;
     }
     public void changeHerHouseToIntact()
     {
-        girlHouse.GetComponent<SpriteRenderer>().sprite = IntactHouse;
+        if (girlHouse != null && IntactHouse != null) girlHouse.GetComponent<SpriteRenderer>().sprite = IntactHouse;
     }
+
+    /// <summary>Her house, standing on the sidewalk right after the end of the road, with the end trigger.</summary>
+    private GameObject MakeGirlHouse()
+    {
+        var house = new GameObject("Girl House");
+        var sr = house.AddComponent<SpriteRenderer>();
+        sr.sprite = IntactHouse;
+        sr.sortingOrder = -25;
+        float width = IntactHouse != null ? IntactHouse.bounds.size.x : 3f;
+        float sidewalk = Player.Instance.GetComponent<Collider2D>().bounds.min.y + houseBottomAboveFeet;
+        house.transform.position = new Vector3(endPos.position.x + width * 0.5f, sidewalk, 0f);
+
+        // Arriving at the door ends the game.
+        var trigger = house.AddComponent<BoxCollider2D>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector2(1f, 4f);
+        trigger.offset = new Vector2(-width * 0.5f + 0.5f, 2f);
+        house.AddComponent<EndTrigger>();
+        return house;
+    }
+
+    [Tooltip("Her house's bottom, above the player's feet (the sidewalk line).")]
+    [SerializeField] private float houseBottomAboveFeet = 0.59f;
+    public float HouseWidth => IntactHouse != null ? IntactHouse.bounds.size.x : 0f;
+    public SpriteRenderer GirlHouseRenderer => girlHouse != null ? girlHouse.GetComponent<SpriteRenderer>() : null;
     /// <summary>
     /// After the smuggler's boat: same road, but outside the country. Keeps the date, money and
     /// call count; removes the first world's elements and events, stops the bombing, swaps the road
@@ -93,6 +122,7 @@ public class GameManager : MonoBehaviour
     public void GoOutside(float monthsAtSea)
     {
         PlayerStats.Instance.IsOutside = true;
+        if (girlHouse != null) girlHouse.SetActive(false); // outside, the end is the Skype call
         MilitaryTimeScaleFactor = 1;
 
         // No bombing outside.

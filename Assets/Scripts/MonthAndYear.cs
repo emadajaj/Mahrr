@@ -63,7 +63,16 @@ public class MonthYearTracker : MonoBehaviour
 
         if (currentYear == 2024 && currentMonthNumber == 10)
         {
-            if (!PlayerStats.Instance.BoughtAHouseToHerFamily) GameManager.Instance.changeHerHouseToDamage();
+            // Only if her area is the one that gets bombed.
+            if (GameManager.Instance.neighborhoodFate == NeighborhoodFateType.Bombed
+                && !PlayerStats.Instance.BoughtAHouseToHerFamily)
+                GameManager.Instance.changeHerHouseToDamage();
+        }
+
+        // She turns 30 (12/2026): her father marries her to her cousin.
+        if (currentYear > 2026 || (currentYear == 2026 && currentMonthNumber >= 12))
+        {
+            Endings.Show(PlayerStats.Instance.IsOutside ? EndingType.MarriedCousinOutside : EndingType.MarriedCousin);
         }
         // 4. Update the UI display
         if (dateText != null)
