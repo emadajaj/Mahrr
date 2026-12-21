@@ -1,35 +1,36 @@
 using UnityEngine;
 
-/// <summary>Short grow-and-fade blast effect.</summary>
+/// <summary>Plays the explosion frames (Drive: انيميشن البيئة/Rocket explosion) once, at their own size.</summary>
 public class Explosion : MonoBehaviour
 {
     private SpriteRenderer sr;
-    private float size;
+    private Sprite[] frames;
+    private float fps;
     private float elapsed;
-    private const float Duration = 0.35f;
 
-    public static void Spawn(Vector3 position, Sprite sprite, float size, int sortingOrder)
+    public static void Spawn(Vector3 position, Sprite[] frames, float fps, int sortingOrder)
     {
+        if (frames == null || frames.Length == 0) return;
         var go = new GameObject("Explosion");
         go.transform.position = position;
         var renderer = go.AddComponent<SpriteRenderer>();
-        renderer.sprite = sprite != null ? sprite : RuntimeSprites.Circle;
-        renderer.color = sprite != null ? Color.white : new Color(1f, 0.55f, 0.1f);
+        renderer.sprite = frames[0];
         renderer.sortingOrder = sortingOrder;
         var e = go.AddComponent<Explosion>();
         e.sr = renderer;
-        e.size = size;
-        go.transform.localScale = Vector3.one * size * 0.2f;
+        e.frames = frames;
+        e.fps = Mathf.Max(1f, fps);
     }
 
     private void Update()
     {
         elapsed += Time.deltaTime;
-        float t = Mathf.Clamp01(elapsed / Duration);
-        transform.localScale = Vector3.one * Mathf.Lerp(size * 0.2f, size, t);
-        Color c = sr.color;
-        c.a = 1f - t;
-        sr.color = c;
-        if (t >= 1f) Destroy(gameObject);
+        int index = Mathf.FloorToInt(elapsed * fps);
+        if (index >= frames.Length)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        sr.sprite = frames[index];
     }
 }

@@ -26,7 +26,7 @@ public class PlayerMovements : MonoBehaviour
     [Header("Bend")]
     [Tooltip("Collider height while bent, as a fraction of the standing height. The bottom stays on the ground.")]
     [Range(0.1f, 1f)] [SerializeField] private float bentHeightRatio = 0.7f;
-    [Tooltip("Bend duration used only when there are no bend frames.")]
+    [Tooltip("Quick bend when walking back into a shelter (like before the animation), and when there are no bend frames.")]
     [SerializeField] private float bendDuration = 0.2f;
 
     public event Action ActionPressed;
@@ -46,6 +46,7 @@ public class PlayerMovements : MonoBehaviour
     private Vector2 standingSize;
     private Vector2 standingOffset;
     private Coroutine animRoutine;
+    private bool quickBend; // shelter bend (quick) vs pickup bend (full animation)
 
     // 0 = standing, 1 = fully bent.
     private float bendAmount;
@@ -197,11 +198,18 @@ public class PlayerMovements : MonoBehaviour
         StandUp();
     }
 
+    /// <summary>Leaving a shelter: stand up even if the quick bend isn't finished.</summary>
+    public void LeaveShelter()
+    {
+        if (IsBent && !IsBentForPickup) StandUp();
+    }
+
     private void StartBend(bool forPickup)
     {
         IsBent = true;
         IsBendComplete = false;
         IsBentForPickup = forPickup;
+        quickBend = !forPickup;
 
         if (animRoutine != null) StopCoroutine(animRoutine);
         animRoutine = StartCoroutine(PlayBendRoutine(true));
@@ -221,7 +229,8 @@ public class PlayerMovements : MonoBehaviour
     private IEnumerator PlayBendRoutine(bool bendingDown)
     {
         Sprite[] frames = bendingDown ? downFrames : upFrames;
-        float fullDuration = frames.Length > 0 ? frames.Length / Mathf.Max(bendFps, 0.01f) : bendDuration;
+        // Shelter bends are quick (the player keeps walking back); the pickup bend plays the full animation.
+        float fullDuration = frames.Length > 0 && !quickBend ? frames.Length / Mathf.Max(bendFps, 0.01f) : bendDuration;
         float speed = 1f / Mathf.Max(fullDuration, 0.01f);
         float target = bendingDown ? 1f : 0f;
 

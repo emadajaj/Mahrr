@@ -268,6 +268,12 @@ namespace MiniGames.Boat
 
             timeTrack = Visuals.Create(null, PrimitiveType.Cube, new Color(0.3f, 0.3f, 0.38f), Vector3.one, barRoot, Vector3.zero, "TimeTrack");
             timeFill  = Visuals.Create(null, PrimitiveType.Cube, new Color(0.65f, 0.64f, 0.66f), Vector3.one, barRoot, Vector3.zero, "TimeFill");
+            if (SpriteBar)
+            {
+                // With the Drive art there is no time bar (not in the reference): hide the drawn one.
+                timeTrack.SetActive(false);
+                timeFill.SetActive(false);
+            }
         }
 
         // ---------- الجولة ----------

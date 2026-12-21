@@ -45,9 +45,7 @@ public class Shelter : MonoBehaviour
 
         if (player == trackedPlayer)
         {
-            if (player.CanUnbend)
-                player.Unbend();
-
+            player.LeaveShelter();
             trackedPlayer = null;
         }
     }

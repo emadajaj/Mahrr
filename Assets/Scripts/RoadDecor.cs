@@ -79,12 +79,6 @@ public class RoadDecor : MonoBehaviour
         road.size = new Vector2(xMax - xMin, tileHeight);
         road.transform.position = new Vector3((xMin + xMax) * 0.5f, tileTop - tileHeight * 0.5f, 0f);
 
-        // Black under the road, like the reference.
-        var under = MakeSprite("Under Road", RuntimeSprites.Square, roadOrder);
-        under.color = Color.black;
-        under.transform.position = new Vector3((xMin + xMax) * 0.5f, tileTop - tileHeight - 10f + 0.01f, 0f);
-        under.transform.localScale = new Vector3(xMax - xMin, 20f, 1f);
-
         // Electric poles, one after the other so the wires connect (inside only).
         if (!outside)
         {
@@ -141,32 +135,71 @@ public class RoadDecor : MonoBehaviour
             while (x > xMin && pool.Count > 0)
             {
                 Sprite s = bag.Next();
-                x -= s.bounds.size.x;
+                x -= Width(s);
                 PlaceBuilding(s, x, bottom);
             }
-            startX = cameraLeft + university.bounds.size.x;
+            startX = cameraLeft + Width(university);
         }
 
         float right = startX;
         while (right < xMax && pool.Count > 0)
         {
             Sprite s = bag.Next();
-            if (right < houseTo && right + s.bounds.size.x > houseFrom)
+            if (right < houseTo && right + Width(s) > houseFrom)
             {
                 right = houseTo; // skip her house
                 continue;
             }
             PlaceBuilding(s, right, bottom);
-            right += s.bounds.size.x;
+            right += Width(s);
         }
     }
 
     private void PlaceBuilding(Sprite s, float leftX, float bottom)
     {
-        // Pivot is bottom-center; a tiny overlap hides seams.
+        // The pictures are used as they are in Drive (not cropped): line up their visible parts.
+        var span = VisibleSpan(s);
         var sr = MakeSprite(s.name, s, buildingsOrder);
-        sr.transform.position = new Vector3(leftX + s.bounds.size.x * 0.5f, bottom, 0f);
-        sr.transform.localScale = new Vector3(1.002f, 1f, 1f);
+        sr.transform.position = new Vector3(leftX - span.left, bottom, 0f);
+    }
+
+    private static readonly Dictionary<Sprite, (float left, float right)> spans = new Dictionary<Sprite, (float, float)>();
+
+    private static float Width(Sprite s)
+    {
+        var span = VisibleSpan(s);
+        return span.right - span.left;
+    }
+
+    // Left and right edges of the non-transparent pixels, in units from the pivot.
+    // Needs Read/Write on the texture (set for Decor/Buildings); otherwise the whole picture is used.
+    private static (float left, float right) VisibleSpan(Sprite s)
+    {
+        if (spans.TryGetValue(s, out var cached)) return cached;
+        Rect rect = s.rect;
+        int left = 0, right = (int)rect.width - 1;
+        Texture2D tex = s.texture;
+        if (tex != null && tex.isReadable)
+        {
+            Color32[] px = tex.GetPixels32();
+            int w = tex.width, x0 = (int)rect.x, y0 = (int)rect.y;
+            int minX = int.MaxValue, maxX = -1;
+            for (int y = 0; y < (int)rect.height; y += 2)
+            {
+                int row = (y0 + y) * w + x0;
+                for (int x = 0; x < (int)rect.width; x++)
+                {
+                    if (px[row + x].a <= 25) continue;
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                }
+            }
+            if (maxX >= 0) { left = minX; right = maxX; }
+        }
+        float ppu = s.pixelsPerUnit;
+        var result = ((left - s.pivot.x) / ppu, (right + 1 - s.pivot.x) / ppu);
+        spans[s] = result;
+        return result;
     }
 
     private void BuildForeground(bool outside, float xMin, float xMax, float bottom)
@@ -185,7 +218,7 @@ public class RoadDecor : MonoBehaviour
         while (x < xMax)
         {
             Sprite s = bag.Next();
-            float w = s.bounds.size.x;
+            float w = Width(s);
             if (Mathf.Abs(x + w * 0.5f - playerX) > foregroundClearAtStart + w * 0.5f)
             {
                 var sr = MakeSprite(s.name, s, foregroundOrder);

@@ -8,9 +8,7 @@ using UnityEngine.UI;
 /// </summary>
 public class ProgressSlider : MonoBehaviour
 {
-    [SerializeField] private Vector2 barSize = new Vector2(673f, 35f);
     [SerializeField] private float topMargin = 70f;
-    [SerializeField] private float iconSize = 76f;
     [Tooltip("The empty part of the bar.")]
     [SerializeField] private Color emptyColor = new Color(1f, 1f, 1f, 0.35f);
 
@@ -36,7 +34,7 @@ public class ProgressSlider : MonoBehaviour
         bar = NewImage("Bar Back", canvas.transform, barSprite, emptyColor);
         bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 1f);
         bar.pivot = new Vector2(0.5f, 0.5f);
-        bar.sizeDelta = barSize;
+        bar.sizeDelta = Size(barSprite, new Vector2(673f, 35f)); // pictures at their own size
         bar.anchoredPosition = new Vector2(0f, -topMargin);
 
         var fillRt = NewImage("Bar Fill", bar, barSprite, Color.white);
@@ -51,12 +49,12 @@ public class ProgressSlider : MonoBehaviour
 
         var house = NewImage("House", bar, houseSprite, Color.white);
         house.anchorMin = house.anchorMax = new Vector2(1f, 0.5f);
-        house.sizeDelta = new Vector2(iconSize, iconSize);
-        house.anchoredPosition = new Vector2(iconSize * 0.5f, 0f);
+        house.sizeDelta = Size(houseSprite, new Vector2(76f, 79f));
+        house.anchoredPosition = new Vector2(house.sizeDelta.x * 0.5f, 0f);
 
         face = NewImage("Face", bar, faceSprite, Color.white);
         face.anchorMin = face.anchorMax = new Vector2(0f, 0.5f);
-        face.sizeDelta = new Vector2(iconSize * 64f / 73f, iconSize);
+        face.sizeDelta = Size(faceSprite, new Vector2(64f, 73f));
     }
 
     private void Update()
@@ -67,6 +65,8 @@ public class ProgressSlider : MonoBehaviour
         face.anchoredPosition = new Vector2(progress * bar.rect.width, 0f);
     }
 
+    private static Vector2 Size(Sprite sprite, Vector2 fallback) => sprite != null ? sprite.rect.size : fallback;
+
     private static RectTransform NewImage(string name, Transform parent, Sprite sprite, Color color)
     {
         var go = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -76,7 +76,6 @@ public class ProgressSlider : MonoBehaviour
         img.color = color;
         img.preserveAspect = false;
         img.raycastTarget = false;
-        if (sprite == null) img.color = new Color(color.r, color.g, color.b, color.a * 0.5f);
         return (RectTransform)go.transform;
     }
 }
