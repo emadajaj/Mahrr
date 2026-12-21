@@ -24,7 +24,8 @@ public class Bombing : MonoBehaviour
     [Header("Shell (falls straight down onto where the player will be)")]
     [Tooltip("Mortar shell; artwork points down.")]
     [SerializeField] private Sprite shellSprite;
-    [SerializeField] private float shellFlightTime = 1.8f;
+    [Tooltip("Seconds from the top of the screen to the ground. Short enough to land on screen with the closer camera.")]
+    [SerializeField] private float shellFlightTime = 0.9f;
     [Tooltip("Height above the top of the screen the shell starts.")]
     [SerializeField] private float shellSpawnMargin = 2f;
 
@@ -93,11 +94,11 @@ public class Bombing : MonoBehaviour
         Transform player = Player.Instance.transform;
         Bounds b = target != null ? target.bounds : new Bounds(player.position, Vector3.one);
 
-        // Aim where the player will be if they keep moving at the same speed.
-        float velocityX = 0f;
-        if (player.TryGetComponent(out PlayerMovements movement) && movement.enabled)
-            velocityX = movement.VelocityX;
-        float predictedX = b.center.x + velocityX * shellFlightTime;
+        // Aim where the player will be if they keep walking forward at their walking speed,
+        // even if they are standing still right now: stopping (or stepping back) dodges it.
+        float walkSpeed = 5f;
+        if (player.TryGetComponent(out PlayerMovements movement)) walkSpeed = movement.MoveSpeed;
+        float predictedX = b.center.x + walkSpeed * shellFlightTime;
 
         // Land at the player's feet, so it passes through their body on the way down.
         var to = new Vector3(predictedX, b.min.y, 0f);

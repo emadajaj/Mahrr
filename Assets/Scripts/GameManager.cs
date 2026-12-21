@@ -46,7 +46,7 @@ public class GameManager : MonoBehaviour
         if (neighborhoodFate == NeighborhoodFateType.Dicplaced)
         {
             spawnElements.SpawnNieghbor();
-            girlHouse.GetComponent<SpriteRenderer>().sprite = EmptyHouse;
+            // Her house keeps the girl house picture at the end of the road (the ending tells what happened).
         }
         if (neighborhoodFate == NeighborhoodFateType.Bombed)
         {
@@ -84,7 +84,7 @@ public class GameManager : MonoBehaviour
     }
     public void changeHerHouseToDamage()
     {
-        if (girlHouse != null && DamagedHouse != null) girlHouse.GetComponent<SpriteRenderer>().sprite = DamagedHouse;
+        // Kept as the girl house picture, so the player always recognizes her house at the end.
     }
     public void changeHerHouseToIntact()
     {
