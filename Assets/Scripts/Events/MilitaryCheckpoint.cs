@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class MilitaryCheckpoint : PassEvent
 {
+    protected override bool IsCheckpoint => true;
+
     [SerializeField] private string passMessege;
     [SerializeField] private float speedUpFactor;
     [SerializeField] private float duration;
