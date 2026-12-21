@@ -38,7 +38,9 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        // "Girl House" is in the scene (visible in the editor at the end of the road); made here only if missing.
         if (girlHouse == null) girlHouse = MakeGirlHouse();
+        PlaceGirlHouse();
         startX = startPos.position.x;
         endX = endPos.position.x;
         startTime += Time.time;
@@ -109,6 +111,22 @@ public class GameManager : MonoBehaviour
         trigger.offset = new Vector2(0f, 2f); // reaching the end (its door) ends the game
         house.AddComponent<EndTrigger>();
         return house;
+    }
+
+    /// <summary>Her house: girl house picture, centered on the end of the road, standing on the sidewalk.</summary>
+    private void PlaceGirlHouse()
+    {
+        girlHouse.SetActive(true);
+        var sr = girlHouse.GetComponent<SpriteRenderer>();
+        if (sr != null)
+        {
+            if (IntactHouse != null) sr.sprite = IntactHouse;
+            sr.enabled = true;
+            sr.color = Color.white;
+        }
+        float sidewalk = Player.Instance.GetComponent<Collider2D>().bounds.min.y + houseBottomAboveFeet;
+        girlHouse.transform.position = new Vector3(endPos.position.x, sidewalk, 0f);
+        Debug.Log($"[GameManager] Her house at x={endPos.position.x:0.0} (end of the road), y={sidewalk:0.00}");
     }
 
     [Tooltip("Her house's bottom, above the player's feet (the sidewalk line).")]

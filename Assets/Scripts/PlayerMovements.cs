@@ -70,6 +70,9 @@ public class PlayerMovements : MonoBehaviour
 
     private void OnDisable()
     {
+        // Stopped (army, ending, mini game): stand still instead of freezing mid-step.
+        HorizontalInput = 0f;
+        if (!IsBent && idleSprite != null && spriteRenderer != null) spriteRenderer.sprite = idleSprite;
         // Coroutines stop when the player is hidden (mini game): finish the bend pose right away.
         if (animRoutine == null) return;
         StopCoroutine(animRoutine);

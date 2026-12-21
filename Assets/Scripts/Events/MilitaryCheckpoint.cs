@@ -13,7 +13,7 @@ public class MilitaryCheckpoint : PassEvent
     {
         if (PlayerStats.Instance.HavePostponment)
         {
-            TextManager.Instace.DisplayText(passMessege);
+            TextManager.Instace.DisplayText(string.IsNullOrWhiteSpace(passMessege) ? "معك تأجيل الحاجز مرقك" : passMessege);
         }else if (PlayerStats.Instance.SkipCheckpoint)
         {
             TextManager.Instace.DisplayText(" ");
@@ -29,8 +29,14 @@ public class MilitaryCheckpoint : PassEvent
         GameManager.Instance.MilitaryTimeScaleFactor = speedUpFactor;
         MonthYearTracker.Instance.MilitaryPanel.gameObject.SetActive(true);
 
+        // Taken to the army: the player can't move left or right until the fast date is over.
+        PlayerMovements movement = Player.Instance != null ? Player.Instance.GetComponent<PlayerMovements>() : null;
+        if (movement != null) movement.enabled = false;
+
         yield return new WaitForSeconds(duration);
 
+        // Back on the road, unless the game ended meanwhile (e.g. the date reached 12/2026).
+        if (movement != null && !Player.Instance.IsDead && !Player.Instance.Frozen) movement.enabled = true;
         GameManager.Instance.MilitaryTimeScaleFactor = 1f;
         Bombing.Instance.stopBombing = false;
         MonthYearTracker.Instance.MilitaryPanel.gameObject.SetActive(false);

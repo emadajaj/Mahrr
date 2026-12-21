@@ -23,7 +23,8 @@ public class Element : MonoBehaviour
         elementText.transform.SetParent(transform);
         // Label above the icon, like the job icons reference.
         var sr = GetComponent<SpriteRenderer>();
-        float labelY = sr != null && sr.sprite != null ? sr.bounds.max.y - transform.position.y + 0.25f : 0.6f;
+        // The arrow's tip sits just above the picture (UI reference).
+        float labelY = sr != null && sr.sprite != null ? sr.bounds.max.y - transform.position.y + 0.05f : 0.6f;
         elementText.transform.localPosition = new Vector3(0, labelY);
         elementText.SetText(TextUnderElement);
     }
