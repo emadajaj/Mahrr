@@ -21,15 +21,12 @@ public class Bombing : MonoBehaviour
     [Tooltip("How far beyond the right edge of the screen the missile starts.")]
     [SerializeField] private float missileSpawnMargin = 2f;
 
-    [Header("Shell (falls onto where the player will be)")]
+    [Header("Shell (falls straight down onto where the player will be)")]
     [Tooltip("Mortar shell; artwork points down.")]
     [SerializeField] private Sprite shellSprite;
     [SerializeField] private float shellFlightTime = 1.8f;
-    [Tooltip("Horizontal distance (to the right) the shell is fired from.")]
-    [SerializeField] private float shellStartOffsetX = 6f;
     [Tooltip("Height above the top of the screen the shell starts.")]
     [SerializeField] private float shellSpawnMargin = 2f;
-    [SerializeField] private float shellArcHeight = 2f;
 
     [Header("Explosion")]
     [SerializeField] private Sprite[] explosionFrames;
@@ -104,10 +101,10 @@ public class Bombing : MonoBehaviour
 
         // Land at the player's feet, so it passes through their body on the way down.
         var to = new Vector3(predictedX, b.min.y, 0f);
-        var from = new Vector3(predictedX + shellStartOffsetX, CameraTopEdge(b.center.y) + shellSpawnMargin, 0f);
+        var from = new Vector3(predictedX, CameraTopEdge(b.center.y) + shellSpawnMargin, 0f); // straight above
 
         Projectile p = CreateProjectile("Shell", shellSprite);
-        p.LaunchShell(from, to, Vector3.down, shellFlightTime, shellArcHeight, target, explosionFrames, explosionFps);
+        p.LaunchShell(from, to, Vector3.down, shellFlightTime, 0f, target, explosionFrames, explosionFps);
     }
 
     private Projectile CreateProjectile(string name, Sprite sprite)

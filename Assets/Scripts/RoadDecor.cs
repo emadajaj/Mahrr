@@ -46,6 +46,7 @@ public class RoadDecor : MonoBehaviour
     [SerializeField] private int foregroundOrder = 30;
 
     private Transform root;
+    private Transform buildingsRoot;
 
     private void Awake()
     {
@@ -100,8 +101,16 @@ public class RoadDecor : MonoBehaviour
         BuildForeground(outside, xMin, xMax, foregroundBottom);
     }
 
+    /// <summary>Near the end: takes all the buildings away so only her house stands there.</summary>
+    public void RemoveBuildings()
+    {
+        if (buildingsRoot != null) buildingsRoot.gameObject.SetActive(false);
+    }
+
     private void BuildBuildings(bool outside, float xMin, float xMax, float bottom)
     {
+        buildingsRoot = new GameObject("Buildings").transform;
+        buildingsRoot.SetParent(root, false);
         Sprite university = null;
         var pool = new List<Sprite>();
         foreach (Sprite s in Resources.LoadAll<Sprite>("Decor/Buildings"))
@@ -160,6 +169,7 @@ public class RoadDecor : MonoBehaviour
         // The pictures are used as they are in Drive (not cropped): line up their visible parts.
         var span = VisibleSpan(s);
         var sr = MakeSprite(s.name, s, buildingsOrder);
+        sr.transform.SetParent(buildingsRoot, false);
         sr.transform.position = new Vector3(leftX - span.left, bottom, 0f);
     }
 
