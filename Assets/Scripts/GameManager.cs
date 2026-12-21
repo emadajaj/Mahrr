@@ -83,6 +83,43 @@ public class GameManager : MonoBehaviour
     {
         girlHouse.GetComponent<SpriteRenderer>().sprite = IntactHouse;
     }
+    /// <summary>
+    /// After the smuggler's boat: same road, but outside the country. Keeps the date, money and
+    /// call count; removes the first world's elements and events, stops the bombing, swaps the road
+    /// to snow, puts the player back at the start and makes the dowry 10 gold.
+    /// </summary>
+    public void GoOutside(float monthsAtSea)
+    {
+        PlayerStats.Instance.IsOutside = true;
+        MilitaryTimeScaleFactor = 1;
+
+        // No bombing outside.
+        Bombing.Instance.stopBombing = true;
+        Bombing.Instance.enabled = false;
+        foreach (var p in FindObjectsByType<Projectile>(FindObjectsSortMode.None)) Destroy(p.gameObject);
+        foreach (var e in FindObjectsByType<Explosion>(FindObjectsSortMode.None)) Destroy(e.gameObject);
+
+        // Remove the first world's road.
+        foreach (var e in FindObjectsByType<Element>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            Destroy(e.gameObject); // its text is a child
+        foreach (var e in FindObjectsByType<PassEvent>(FindObjectsInactive.Include, FindObjectsSortMode.None)) Destroy(e.gameObject);
+        foreach (var s in FindObjectsByType<Shelter>(FindObjectsInactive.Include, FindObjectsSortMode.None)) Destroy(s.gameObject);
+
+        // Back to the start of the road.
+        Transform player = Player.Instance.transform;
+        player.position = new Vector3(startPos.position.x, player.position.y, player.position.z);
+        var body = player.GetComponent<Rigidbody2D>();
+        if (body != null) body.position = player.position;
+        var cameraFollow = FindFirstObjectByType<CameraFollow>();
+        if (cameraFollow != null) cameraFollow.SnapToTarget();
+
+        // The crossing takes time.
+        MonthYearTracker.Instance.AddMonths(monthsAtSea);
+
+        Player.Instance.UseOutsideDowry();
+        spawnElements.SpawnOutsideWorld();
+    }
+
     public void EndGame()
     {
         MilitaryTimeScaleFactor = 0;

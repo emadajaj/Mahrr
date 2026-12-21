@@ -16,6 +16,14 @@ public class SpawnElements : MonoBehaviour
     [SerializeField] private SpawnData MoneyFromBrother;
     [SerializeField] private SpawnData HouseToHerParent;
 
+    [Header("Outside the country (after the smuggler)")]
+    [SerializeField] private List<SpawnData> outsideElementsToSpawn;
+    [SerializeField] private List<float> outsideVariablePlaces;
+    [SerializeField] private List<Element> outsideVariableElements;
+    [SerializeField] private List<SpawnEventData> outsideEventsToSpawn;
+    [Tooltip("Road tile outside (snow). Tiled along the same length as the road.")]
+    [SerializeField] private Sprite outsideRoadSprite;
+
     public static SpawnElements Instance;
 
     private void Awake()
@@ -27,32 +35,84 @@ public class SpawnElements : MonoBehaviour
     private void Start()
     {
         wholeDistance = endPos.position.x - startPos.position.x;
-        foreach (SpawnData spawnData in ElementsToSpawn)
+        SpawnWorld(ElementsToSpawn, varialblePlaces, variableElements, EventsToSpawn);
+    }
+
+    /// <summary>Spawns the outside-the-country elements and swaps the road to snow.</summary>
+    public void SpawnOutsideWorld()
+    {
+        wholeDistance = endPos.position.x - startPos.position.x;
+        if (outsideRoadSprite != null) SetRoadSprite(outsideRoadSprite);
+        SpawnWorld(outsideElementsToSpawn, outsideVariablePlaces, outsideVariableElements, outsideEventsToSpawn);
+
+        // The safe house for her family is still on the road outside, if her area gets bombed and it isn't bought yet.
+        if (GameManager.Instance.neighborhoodFate == NeighborhoodFateType.Bombed && !PlayerStats.Instance.BoughtAHouseToHerFamily)
+            SpawnHouseToParent();
+    }
+
+    private void SpawnWorld(List<SpawnData> fixedElements, List<float> places, List<Element> variables, List<SpawnEventData> events)
+    {
+        if (fixedElements != null)
         {
-            // float range: Random.Range(0, 1) with ints is always 0, so probability was ignored.
-            var x = Random.Range(0f, 1f);
-            if (x > spawnData.probability) continue;
-            var element = Instantiate(spawnData.element);
-            element.transform.position = new Vector2(spawnData.distance * wholeDistance + startPos.position.x, -3);
-            element.Spawn(spawnData.distance);
-        }
-        for (int i = 0; i < 3; i ++ )
-        {
-            int j = Random.Range(0, varialblePlaces.Count);
-            float place = varialblePlaces[j];
-            var element = variableElements[i];
-            varialblePlaces.Remove(place);
-            var spawnedElement = Instantiate(element);
-            spawnedElement.transform.position = new Vector2(place * wholeDistance + startPos.position.x, -3);
-            spawnedElement.Spawn(place);
+            foreach (SpawnData spawnData in fixedElements)
+            {
+                // float range: Random.Range(0, 1) with ints is always 0, so probability was ignored.
+                var x = Random.Range(0f, 1f);
+                if (x > spawnData.probability) continue;
+                var element = Instantiate(spawnData.element);
+                element.transform.position = new Vector2(spawnData.distance * wholeDistance + startPos.position.x, -3);
+                element.Spawn(spawnData.distance);
+            }
         }
 
-        foreach (SpawnEventData eventData in EventsToSpawn)
+        // Each variable element goes to a random free place.
+        if (places != null && variables != null)
         {
-            var passEvent = Instantiate(eventData.passEvent);
-            passEvent.transform.position = new Vector2(eventData.distance * wholeDistance + startPos.position.x, -3);
-            //passEvent.Spawn();
+            var freePlaces = new List<float>(places);
+            foreach (Element element in variables)
+            {
+                if (freePlaces.Count == 0 || element == null) break;
+                int j = Random.Range(0, freePlaces.Count);
+                float place = freePlaces[j];
+                freePlaces.RemoveAt(j);
+                var spawnedElement = Instantiate(element);
+                spawnedElement.transform.position = new Vector2(place * wholeDistance + startPos.position.x, -3);
+                spawnedElement.Spawn(place);
+            }
         }
+
+        if (events != null)
+        {
+            foreach (SpawnEventData eventData in events)
+            {
+                var passEvent = Instantiate(eventData.passEvent);
+                passEvent.transform.position = new Vector2(eventData.distance * wholeDistance + startPos.position.x, -3);
+            }
+        }
+    }
+
+    private GameObject outsideRoad;
+
+    // The road GameObject keeps its scale (Start/End are its children); a tiled copy draws the new tile.
+    private void SetRoadSprite(Sprite sprite)
+    {
+        var roadRenderer = road.GetComponent<SpriteRenderer>();
+        Bounds b = roadRenderer.bounds;
+        roadRenderer.enabled = false;
+
+        if (outsideRoad == null)
+        {
+            outsideRoad = new GameObject("Road (Outside)");
+            var sr = outsideRoad.AddComponent<SpriteRenderer>();
+            sr.sortingLayerID = roadRenderer.sortingLayerID;
+            sr.sortingOrder = roadRenderer.sortingOrder;
+        }
+        outsideRoad.transform.position = b.center;
+        var tiled = outsideRoad.GetComponent<SpriteRenderer>();
+        tiled.sprite = sprite;
+        tiled.drawMode = SpriteDrawMode.Tiled;
+        tiled.tileMode = SpriteTileMode.Continuous;
+        tiled.size = new Vector2(b.size.x, b.size.y);
     }
     public void SpawnNieghbor()
     {

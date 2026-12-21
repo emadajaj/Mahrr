@@ -21,7 +21,7 @@ public class Element : MonoBehaviour
         elementText = Instantiate(TextManager.Instace.ElementTextPrefab);
         elementText.transform.SetParent(transform);
         elementText.transform.localPosition = new Vector3(0 , -1);
-        elementText.SetText(textUnderElement);
+        elementText.SetText(TextUnderElement);
     }
     public virtual void Spawn(float place)
     {
@@ -38,6 +38,9 @@ public class Element : MonoBehaviour
     // Override to false to show textWhenDone yourself later (e.g. after a mini game).
     protected virtual bool ShowTextWhenDone => true;
     protected string TextWhenDone => textWhenDone;
+    protected virtual string TextUnderElement => textUnderElement;
+    // How much is paid when the action is done (only if requireCurrency).
+    protected virtual float CurrencyToPay => currencyRequired;
     private async Awaitable WiatForTimer()
     {
         bool completed = await TimerBar.Instance.SetTimer(duration);
@@ -54,7 +57,7 @@ public class Element : MonoBehaviour
             Destroy(elementText.gameObject);
             if (requireCurrency)
             {
-                Player.Instance.PayCurrency(currencyRequired);
+                Player.Instance.PayCurrency(CurrencyToPay);
                 
             }
         }

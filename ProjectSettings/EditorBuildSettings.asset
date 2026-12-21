@@ -11,4 +11,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/MiniGames/DrunkWifi/Scenes/DrunkWifi.unity
     guid: 5cea9072104e46918f4ca277fae0cb9d
+  - enabled: 1
+    path: Assets/MiniGames/Boat/Scenes/Boat.unity
+    guid: 24a549b7ae2b4f4293ef81b83ac7d6e5
   m_configObjects: {}
