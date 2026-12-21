@@ -110,6 +110,7 @@ MonoBehaviour:
     \u0639\u0644\u0649 \u0642\u064A\u0645\u062A\u0647\u0646"
   openSprite: {fileID: 21300000, guid: 24a4117bc92e412d925b4317291a037b, type: 3}
   closedSprite: {fileID: 21300000, guid: 34dcef450a924fde974ca27be3401360, type: 3}
+  goldBagSprite: {fileID: 21300000, guid: 69f3879d76304ec8966ce3e8d80a8851, type: 3}
 --- !u!58 &-4477106350740844019
 CircleCollider2D:
   m_ObjectHideFlags: 0

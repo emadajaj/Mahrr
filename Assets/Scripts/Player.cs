@@ -213,6 +213,49 @@ public class Player : MonoBehaviour
         rt.offsetMin = rt.offsetMax = Vector2.zero;
         deathScreen.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.75f);
 
+        // Killed by the bombing: the death picture (Drive endings/18), whole and at its own size.
+        var picture = Resources.Load<Sprite>("Endings/18");
+        if (picture != null)
+        {
+            var pictureCanvas = new GameObject("Death Picture", typeof(Canvas), typeof(CanvasScaler));
+            // Its own top canvas (a canvas inside another one would ignore the 1920x1080 scaling).
+            var c = pictureCanvas.GetComponent<Canvas>();
+            c.renderMode = RenderMode.ScreenSpaceOverlay;
+            c.sortingOrder = 200;
+            var scaler = pictureCanvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var back = new GameObject("Black", typeof(RectTransform), typeof(Image));
+            back.transform.SetParent(pictureCanvas.transform, false);
+            var brt = (RectTransform)back.transform;
+            brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one; brt.offsetMin = brt.offsetMax = Vector2.zero;
+            back.GetComponent<Image>().color = Color.black;
+
+            var img = new GameObject("Picture 18", typeof(RectTransform), typeof(Image));
+            img.transform.SetParent(pictureCanvas.transform, false);
+            var irt = (RectTransform)img.transform;
+            irt.anchorMin = irt.anchorMax = irt.pivot = new Vector2(0.5f, 0.5f);
+            irt.sizeDelta = picture.rect.size;
+            img.GetComponent<Image>().sprite = picture;
+
+            // Only the restart hint, under the picture's own words.
+            var hint = new GameObject("Restart Hint", typeof(RectTransform));
+            hint.transform.SetParent(pictureCanvas.transform, false);
+            var hrt = (RectTransform)hint.transform;
+            hrt.anchorMin = hrt.anchorMax = hrt.pivot = new Vector2(0.5f, 0.5f);
+            hrt.sizeDelta = new Vector2(1600f, 60f);
+            hrt.anchoredPosition = new Vector2(0f, -480f);
+            var text = hint.AddComponent<RTLTextMeshPro>();
+            if (deathFont != null) text.font = deathFont;
+            text.fontSize = 36f;
+            text.alignment = TextAlignmentOptions.Center;
+            text.color = new Color(1f, 1f, 1f, 0.6f);
+            text.text = restartHint;
+            return;
+        }
+
         AddDeathText(deathMessage, 110f, new Vector2(0f, 60f));
         AddDeathText(restartHint, 50f, new Vector2(0f, -80f));
     }
