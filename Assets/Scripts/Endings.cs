@@ -69,6 +69,34 @@ public class Endings : MonoBehaviour
 
     private GameObject screen;
 
+    // The picture of each ending (Drive "endings" folder, in Resources/Endings).
+    // Each picture is named after its row in the endings sheet ("النهايات"), starting from row 2;
+    // one picture can serve two rows (e.g. 6.7 = rows 6 and 7).
+    private static readonly Dictionary<EndingType, string> PictureBySheetRow = new Dictionary<EndingType, string>
+    {
+        { EndingType.Wedding, "2" },                 // row 2: عرس بالبلد
+        { EndingType.OnlineEngagement, "3" },        // row 3: كتب كتاب أونلاين
+        { EndingType.FamilyMember, "4" },            // row 4: صرت من أهل البيت
+        { EndingType.Lucky, "5" },                   // row 5: أبوك عطاك ياها لأنو اتحررت البلد
+        { EndingType.MarriedCousin, "6.7" },         // row 6: جوزها لابن عمها (جوا البلد)
+        { EndingType.MarriedCousinOutside, "6.7" },  // row 7: جوزها لابن عمها (برا البلد)
+        { EndingType.HasNotCalled, "8" },            // row 8: اتجوزت ونسيتك (جوا البلد)
+        { EndingType.ChangedAccount, "9" },          // row 9: اتجوزت ونسيتك (برا البلد)
+        { EndingType.HerHouseBombed, "10.11" },      // row 10: انقصف بيتها وماتت (جوا البلد)
+        { EndingType.HerHouseBombedOutside, "10.11" },// row 11: انقصف بيتها وماتت (برا البلد)
+        { EndingType.Moved, "12" },                  // row 12: انتقلت وما بيعرف عنوانها
+        { EndingType.ThrownIntoSea, "13" },          // row 13: المهرب زتك من القارب
+        { EndingType.Drowned, "14" },                // row 14: وقعت من القارب وغرقت
+        { EndingType.Refused, "15.16" },             // row 15: ما معك مهر كفاية (جوا البلد)
+        { EndingType.RefusedOutside, "15.16" },      // row 16: ما معك مهر كفاية (برا البلد)
+    };
+
+    private static Sprite PictureFor(EndingData data)
+    {
+        if (data.image != null) return data.image; // set by hand in the Inspector
+        return PictureBySheetRow.TryGetValue(data.type, out string name) ? Resources.Load<Sprite>("Endings/" + name) : null;
+    }
+
     private void Awake()
     {
         Instance = this;
@@ -114,18 +142,26 @@ public class Endings : MonoBehaviour
         screen = new GameObject("Ending Screen", typeof(RectTransform), typeof(Image));
         screen.transform.SetParent(canvas.transform, false);
         Stretch((RectTransform)screen.transform);
-        screen.GetComponent<Image>().color = new Color(0f, 0f, 0f, data.image != null ? 1f : 0.85f);
+        Sprite picture = PictureFor(data);
+        screen.GetComponent<Image>().color = new Color(0f, 0f, 0f, picture != null ? 1f : 0.85f);
 
         float y = 330f;
-        if (data.image != null)
+        if (picture != null)
         {
-            var img = new GameObject("Picture", typeof(RectTransform), typeof(Image));
+            // The picture already has the ending's words on it: show it whole, at its own size (1920x1080),
+            // with only the restart hint under it.
+            var img = new GameObject("Picture " + picture.name, typeof(RectTransform), typeof(Image));
             img.transform.SetParent(screen.transform, false);
-            Stretch((RectTransform)img.transform);
+            var prt = (RectTransform)img.transform;
+            prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.5f);
+            prt.sizeDelta = picture.rect.size;
             var image = img.GetComponent<Image>();
-            image.sprite = data.image;
+            image.sprite = picture;
             image.preserveAspect = true;
-            y = -230f; // texts at the bottom, over the picture
+            image.raycastTarget = false;
+            y = -480f;
+            AddText(restartHint, 36f, new Color(1f, 1f, 1f, 0.6f), ref y, 60f);
+            return;
         }
 
         Color titleColor = data.happy ? new Color(1f, 0.85f, 0.35f) : new Color(1f, 0.55f, 0.55f);
