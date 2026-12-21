@@ -19,7 +19,7 @@ public class Player : MonoBehaviour
     [SerializeField] private Image syrianBar;
     [SerializeField] private float wholeDoury;
     [SerializeField] private float wholeDouryOutside;
-    [Tooltip("Syrian liras lose this much value every second (only liras).")]
+    [Tooltip("The money loses this much gold every second, always (liras first, then dollars, then gold).")]
     [SerializeField] private float syrianLossPerSecond = 0.0119f;
 
     // The medicine for her mother secretly lowers the dowry (not shown on the bar).
@@ -76,7 +76,7 @@ public class Player : MonoBehaviour
     {
         LoseSyrianValue();
         if (IsDead && Input.GetKeyDown(KeyCode.R))
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            GameRestart.Restart();
     }
 
     public void TakeDamage(int amount = 1)
@@ -123,12 +123,11 @@ public class Player : MonoBehaviour
         else if (TryGetComponent(out PlayerMovements movement)) movement.enabled = false;
     }
 
+    // Always loses 0.0119 gold a second, whether liras were collected or not.
     private void LoseSyrianValue()
     {
-        if (syrianCurrency <= 0f || IsDead || Frozen) return;
-        if (GameManager.Instance != null && !GameManager.Instance.TimeRunning) return;
-        syrianCurrency = Mathf.Max(0f, syrianCurrency - syrianLossPerSecond * Time.deltaTime);
-        DisplayCurrency();
+        if (IsDead || Frozen || currency <= 0f) return;
+        PayCurrency(Mathf.Min(currency, syrianLossPerSecond * Time.deltaTime));
     }
 
     /// <summary>Outside the country the dowry is wholeDouryOutside (10) instead of wholeDoury (8).</summary>
@@ -295,7 +294,7 @@ public class Player : MonoBehaviour
             {
                 value -= dollars;
                 dollars = 0;
-                gold -= value;
+                gold = Mathf.Max(0f, gold - value);
             }
 
         }

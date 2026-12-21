@@ -34,6 +34,7 @@ public class PlayerMovements : MonoBehaviour
 
     public float HorizontalInput { get; private set; }
     public float VelocityX => HorizontalInput * moveSpeed;
+    public float MoveSpeed => moveSpeed;
     public int FacingDirection => facingDirection;
     public bool IsBent { get; private set; }
     public bool IsBendComplete { get; private set; }

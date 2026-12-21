@@ -24,6 +24,9 @@ public class GameManager : MonoBehaviour
     public float MilitaryTimeScaleFactor;
     [Tooltip("Outside the country the player starts this far before the first element.")]
     [SerializeField] private float outsideStartBeforeFirstElement = 5f;
+    [Tooltip("Real seconds of walking before her house when the buildings go away and her house appears.")]
+    [SerializeField] private float revealHouseSeconds = 5f;
+    private bool houseRevealed;
 
     public static GameManager Instance;
     /// <summary>The clock is running (started and not stopped by an ending or the military).</summary>
@@ -39,6 +42,7 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         if (girlHouse == null) girlHouse = MakeGirlHouse();
+        girlHouse.SetActive(false); // appears near the end (RevealGirlHouse)
         startX = startPos.position.x;
         endX = endPos.position.x;
         startTime += Time.time;
@@ -58,6 +62,7 @@ public class GameManager : MonoBehaviour
     private void Update()
     {
         playerProgress = (Player.Instance.transform.position.x - startX) / (endX - startX);
+        CheckRevealGirlHouse();
         // Checked here instead of a coroutine, which would die if the world is hidden for a mini game.
         if (!timeStarted && Time.time >= startTime) timeStarted = true;
         if (!timeStarted) return;
@@ -65,6 +70,19 @@ public class GameManager : MonoBehaviour
         timeProgress = (runningTime) / wholeTimeSpan;
         
 
+    }
+
+    // About 5 real seconds of walking before the end: all the buildings go and her house
+    // (the girl house picture) stands alone at the very end of the road, where the player reaches it.
+    private void CheckRevealGirlHouse()
+    {
+        if (houseRevealed || girlHouse == null || PlayerStats.Instance == null || PlayerStats.Instance.IsOutside) return;
+        float speed = 5f;
+        if (Player.Instance.TryGetComponent(out PlayerMovements movement)) speed = movement.MoveSpeed;
+        if (endX - Player.Instance.transform.position.x > speed * revealHouseSeconds) return;
+        houseRevealed = true;
+        if (RoadDecor.Instance != null) RoadDecor.Instance.RemoveBuildings();
+        girlHouse.SetActive(true);
     }
 
     private void SetNeighborhoodFate()

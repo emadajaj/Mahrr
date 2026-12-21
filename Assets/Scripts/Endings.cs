@@ -77,7 +77,7 @@ public class Endings : MonoBehaviour
     private void Update()
     {
         if (HasEnded && Input.GetKeyDown(KeyCode.R))
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            GameRestart.Restart();
     }
 
     /// <summary>Static helper: shows the ending if an Endings component is in the scene.</summary>

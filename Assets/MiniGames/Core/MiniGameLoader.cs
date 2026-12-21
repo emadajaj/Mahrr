@@ -35,8 +35,12 @@ namespace MiniGames
 
         // تصفير الحالة عند كل Play بالمحرر (حتى لو Domain Reload مطفي)
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics()
+        static void ResetStatics() => ResetState();
+
+        /// <summary>Forgets any open mini game, hidden world and listeners (used for a new run).</summary>
+        public static void ResetState()
         {
+            keepWorldMode = false;
             current = null; busy = false; hidden.Clear();
             LastMiniGame = null; LastScore = -1;
             OnMiniGameFinished = null;
