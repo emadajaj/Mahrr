@@ -17,7 +17,12 @@ public class RoadBlocked : Element
     {
         // The block must be solid (not a trigger) to stop the player.
         if (Blocks != null) Blocks.isTrigger = false;
+        BarrierArt.Apply(gameObject);
     }
+
+    // The checkpoint stays on the road after it opens.
+    protected override void OnActionDone() { }
+    protected override bool RemoveWhenPassed => false;
 
     public override void onTriggerFirst()
     {
@@ -31,7 +36,8 @@ public class RoadBlocked : Element
         if (Blocks == null) yield break; // already paid
         Open();
         TextManager.Instace.DisplayText(textWhenWaited);
-        Destroy(gameObject);
+        actionTaken = true;
+        if (elementText != null) Destroy(elementText.gameObject); // open now: the picture stays
     }
 
     public override void ApplyElement()

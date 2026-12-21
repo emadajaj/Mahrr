@@ -112,7 +112,7 @@ public class GameManager : MonoBehaviour
     }
 
     [Tooltip("Her house's bottom, above the player's feet (the sidewalk line).")]
-    [SerializeField] private float houseBottomAboveFeet = 0.59f;
+    [SerializeField] private float houseBottomAboveFeet = 0.7204f; // street tile walk row 201 px / 279
     public float HouseWidth => IntactHouse != null ? IntactHouse.bounds.size.x : 0f;
     public SpriteRenderer GirlHouseRenderer => girlHouse != null ? girlHouse.GetComponent<SpriteRenderer>() : null;
     /// <summary>

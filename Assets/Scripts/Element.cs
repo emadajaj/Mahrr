@@ -17,12 +17,13 @@ public class Element : MonoBehaviour
 
     private void Start()
     {
-        worldOffset = new Vector3(0, -1.5f, 0);
+        // Camera is close now (pictures at their own size): the timer sits just above the bottom of the screen.
+        worldOffset = new Vector3(0, -1.1f, 0);
         elementText = Instantiate(TextManager.Instace.ElementTextPrefab);
         elementText.transform.SetParent(transform);
         // Label above the icon, like the job icons reference.
         var sr = GetComponent<SpriteRenderer>();
-        float labelY = sr != null && sr.sprite != null ? sr.bounds.max.y - transform.position.y + 0.6f : 1f;
+        float labelY = sr != null && sr.sprite != null ? sr.bounds.max.y - transform.position.y + 0.25f : 0.6f;
         elementText.transform.localPosition = new Vector3(0, labelY);
         elementText.SetText(TextUnderElement);
     }

@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class PassCheckPoint : PassEvent
 {
+    protected override bool IsCheckpoint => true;
+
     protected override void EventFunction()
     {
         bool stealMyDollars = Player.Instance.StealAllDollars();
