@@ -146,7 +146,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23f35ecb0a486fe4fb8d18069811bbb0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  duration: 1
+  duration: 2
   requireCurrency: 0
   currencyRequired: 0
   textUnderElement: "\u0639\u062A\u0651\u0627\u0644 \u0628\u0645\u0648\u0642\u0639
@@ -154,5 +154,5 @@ MonoBehaviour:
   textWhenDone: "\u0627\u0646\u0643\u0633\u0631 \u0636\u0647\u0631\u0643 \u0645\u0646
     \u0627\u0644\u0639\u062A\u0627\u0644\u0629 \u0628\u0633 \u0623\u062E\u062F\u062A
     \u0645\u0635\u0627\u0631\u064A"
-  value: 1
+  value: 2
   type: 0
