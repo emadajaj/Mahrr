@@ -103,7 +103,15 @@ public class Projectile : MonoBehaviour
     private bool HitsTarget()
     {
         if (target == null || !target.enabled || spriteRenderer == null) return false;
-        return spriteRenderer.bounds.Intersects(target.bounds);
+        Bounds mine = spriteRenderer.bounds, theirs = target.bounds;
+        if (kind == Kind.Missile)
+        {
+            // Only the missile's flight line counts, so it passes just over a bent player.
+            float y = transform.position.y;
+            return mine.max.x >= theirs.min.x && mine.min.x <= theirs.max.x
+                && y >= theirs.min.y && y <= theirs.max.y;
+        }
+        return mine.Intersects(theirs);
     }
 
     private void FaceDirection(Vector3 dir)

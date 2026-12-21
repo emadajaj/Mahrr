@@ -152,4 +152,4 @@ MonoBehaviour:
   textUnderElement: "\u0634\u063A\u0644 \u062F\u064A\u0644\u0641\u0631\u064A + \u062F\u0648\u0644\u0627\u0631\u0627\u062A"
   textWhenDone: "\u062A\u0639\u0628\u062A \u0645\u0646 \u0627\u0644\u0633\u0648\u0627\u0642\u0629"
   value: 2
-  type: 0
+  type: 1

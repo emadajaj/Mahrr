@@ -75,7 +75,10 @@ public class Bombing : MonoBehaviour
         Vector3 playerCenter = target != null ? target.bounds.center : Player.Instance.transform.position;
 
         float spawnX = CameraRightEdge(playerCenter.x) + missileSpawnMargin;
-        var from = new Vector3(spawnX, playerCenter.y, 0f);
+        // Head height: bending down under it saves the player, standing gets hit.
+        float y = playerCenter.y;
+        if (Player.Instance.TryGetComponent(out PlayerMovements movement)) y = movement.HeadHeightY;
+        var from = new Vector3(spawnX, y, 0f);
 
         Projectile p = CreateProjectile("Missile", missileSprite, missileSize, new Color(0.25f, 0.25f, 0.25f));
         p.LaunchMissile(from, Vector3.left, missileSpeed, target, explosionSprite, explosionSize);

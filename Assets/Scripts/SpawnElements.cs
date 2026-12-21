@@ -38,9 +38,11 @@ public class SpawnElements : MonoBehaviour
         SpawnWorld(ElementsToSpawn, varialblePlaces, variableElements, EventsToSpawn);
     }
 
-    /// <summary>Spawns the outside-the-country elements and swaps the road to snow.</summary>
-    public void SpawnOutsideWorld()
+    /// <summary>Spawns the outside-the-country elements and swaps the road to snow.
+    /// Returns the x of the first element on the road, so the player can start near it.</summary>
+    public float SpawnOutsideWorld()
     {
+        earliestSpawnX = float.MaxValue;
         wholeDistance = endPos.position.x - startPos.position.x;
         if (outsideRoadSprite != null) SetRoadSprite(outsideRoadSprite);
         SpawnWorld(outsideElementsToSpawn, outsideVariablePlaces, outsideVariableElements, outsideEventsToSpawn);
@@ -48,6 +50,14 @@ public class SpawnElements : MonoBehaviour
         // The safe house for her family is still on the road outside, if her area gets bombed and it isn't bought yet.
         if (GameManager.Instance.neighborhoodFate == NeighborhoodFateType.Bombed && !PlayerStats.Instance.BoughtAHouseToHerFamily)
             SpawnHouseToParent();
+
+        return earliestSpawnX;
+    }
+
+    private float earliestSpawnX = float.MaxValue;
+    private void NoteSpawn(float x)
+    {
+        if (x < earliestSpawnX) earliestSpawnX = x;
     }
 
     private void SpawnWorld(List<SpawnData> fixedElements, List<float> places, List<Element> variables, List<SpawnEventData> events)
@@ -62,6 +72,7 @@ public class SpawnElements : MonoBehaviour
                 var element = Instantiate(spawnData.element);
                 element.transform.position = new Vector2(spawnData.distance * wholeDistance + startPos.position.x, -3);
                 element.Spawn(spawnData.distance);
+                NoteSpawn(element.transform.position.x);
             }
         }
 
@@ -78,6 +89,7 @@ public class SpawnElements : MonoBehaviour
                 var spawnedElement = Instantiate(element);
                 spawnedElement.transform.position = new Vector2(place * wholeDistance + startPos.position.x, -3);
                 spawnedElement.Spawn(place);
+                NoteSpawn(spawnedElement.transform.position.x);
             }
         }
 
@@ -87,6 +99,7 @@ public class SpawnElements : MonoBehaviour
             {
                 var passEvent = Instantiate(eventData.passEvent);
                 passEvent.transform.position = new Vector2(eventData.distance * wholeDistance + startPos.position.x, -3);
+                NoteSpawn(passEvent.transform.position.x);
             }
         }
     }
