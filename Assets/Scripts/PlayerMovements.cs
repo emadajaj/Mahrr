@@ -103,7 +103,9 @@ public class PlayerMovements : MonoBehaviour
 
         HorizontalInput = input;
 
-        transform.position += Vector3.right * HorizontalInput * moveSpeed * Time.deltaTime;
+        float move = HorizontalInput * moveSpeed * Time.deltaTime;
+        if (!Mathf.Approximately(move, 0f)) move = LimitByWalls(move);
+        transform.position += Vector3.right * move;
 
         // Bent over an element: stay down until the player tries to move.
         if (IsBentForPickup && !Mathf.Approximately(input, 0f))
@@ -115,6 +117,29 @@ public class PlayerMovements : MonoBehaviour
         }
 
         AnimateRun();
+    }
+
+    private readonly RaycastHit2D[] wallHits = new RaycastHit2D[8];
+    private const float WallSkin = 0.02f;
+
+    // The body is kinematic and moved by hand, so physics doesn't stop it:
+    // cast the collider ahead and stop at solid (non-trigger) colliders, like the closed road.
+    private float LimitByWalls(float move)
+    {
+        float dir = Mathf.Sign(move);
+        var filter = new ContactFilter2D { useTriggers = false };
+        int count = boxCollider.Cast(new Vector2(dir, 0f), filter, wallHits, Mathf.Abs(move) + WallSkin, true);
+        float allowed = Mathf.Abs(move);
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit2D hit = wallHits[i];
+            if (hit.collider == null || hit.collider.isTrigger) continue;
+            if (hit.collider.attachedRigidbody != null && hit.collider.attachedRigidbody.gameObject == gameObject) continue;
+            // Only walls in front (not the ground under the feet).
+            if (hit.normal.x * dir > -0.5f) continue;
+            allowed = Mathf.Min(allowed, Mathf.Max(0f, hit.distance - WallSkin));
+        }
+        return allowed * dir;
     }
 
     private void AnimateRun()

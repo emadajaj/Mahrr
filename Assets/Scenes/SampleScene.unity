@@ -275,6 +275,8 @@ GameObject:
   - component: {fileID: 71209281}
   - component: {fileID: 71209280}
   - component: {fileID: 1417969300}
+  - component: {fileID: 1868377840}
+  - component: {fileID: 1443406667}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -448,6 +450,9 @@ MonoBehaviour:
   - element: {fileID: 1926932155641814217, guid: 8fc0bf4bc0f26f448a2936ebeb73d88c, type: 3}
     distance: 0.94
     probability: 0.05
+  - element: {fileID: 2251044445712026902, guid: 6449ed9bdda94386837f0a19b8ed91a4, type: 3}
+    distance: 0.98
+    probability: 1
   outsideVariablePlaces:
   - 0.42
   - 0.54
@@ -485,6 +490,11 @@ MonoBehaviour:
   playerProgress: 0
   timeProgress: 0
   MilitaryTimeScaleFactor: 10
+  girlHouse: {fileID: 0}
+  IntactHouse: {fileID: 21300000, guid: c7103221071a4d4aa76209b31bc9cdad, type: 3}
+  EmptyHouse: {fileID: 21300000, guid: d2404c634399464d8a532de8a38178f4, type: 3}
+  DamagedHouse: {fileID: 21300000, guid: fafe233044b24b63b5ac8b032ec4ce2d, type: 3}
+  houseBottomAboveFeet: 0.59
 --- !u!4 &71209285
 Transform:
   m_ObjectHideFlags: 0
@@ -2355,7 +2365,31 @@ MonoBehaviour:
   roadEnd: {fileID: 87372525}
   oldRoad: {fileID: 450510720}
   extraLength: 30
-  girlHouse: {fileID: 0}
+--- !u!114 &1868377840
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71209279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4671992e7b4042faa9f380398803004c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  font: {fileID: 11400000, guid: 992d4d272f97ae345b00b9ca0ad126ba, type: 2}
+--- !u!114 &1443406667
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71209279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5424df23e2524dffb6ab7d7688649791, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -76,9 +76,9 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 2
-  m_Sprite: {fileID: 7482667652216324306, guid: 75f5f34dc1b5347e0b8351032682f224, type: 3}
-  m_Color: {r: 0.9785196, g: 1, b: 0.050943315, a: 1}
+  m_SortingOrder: -25
+  m_Sprite: {fileID: 21300000, guid: 24a4117bc92e412d925b4317291a037b, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -108,6 +108,8 @@ MonoBehaviour:
   textWhenDone: "\u0628\u062F\u0644\u062A \u0643\u0644 \u0645\u0635\u0627\u0631\u064A\u0643
     \u0644\u062F\u0647\u0628 \u0645\u0634\u0627\u0646 \u064A\u062D\u0627\u0641\u0638\u0648
     \u0639\u0644\u0649 \u0642\u064A\u0645\u062A\u0647\u0646"
+  openSprite: {fileID: 21300000, guid: 24a4117bc92e412d925b4317291a037b, type: 3}
+  closedSprite: {fileID: 21300000, guid: 34dcef450a924fde974ca27be3401360, type: 3}
 --- !u!58 &-4477106350740844019
 CircleCollider2D:
   m_ObjectHideFlags: 0
